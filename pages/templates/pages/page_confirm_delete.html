@@ -1,0 +1,11 @@
+{% extends 'core/base.html' %}
+{% block title %}Borrar Página{% endblock %}
+{% block content %}
+<h2>¿Estás seguro de que quieres borrar "{{ object }}"?</h2>
+<form method="post" class="mt-3">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Sí, borrar</button>
+    <a href="{% url 'pages:pages' %}" class="btn btn-secondary">Cancelar</a>
+</form>
+{% endblock %}
+{% include 'pages/includes/pages_menu.html' %}

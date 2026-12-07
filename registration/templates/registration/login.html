@@ -1,0 +1,22 @@
+{% extends 'core/base.html' %}
+{% block title %}Iniciar sesión{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <h3 class="mb-4">Iniciar sesión</h3>
+    {% if 'register' in request.GET %}
+      <div class="alert alert-success">Usuario registrado correctamente, ya puedes identificarte.</div>
+    {% endif %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">Usuario o contraseña incorrectos, prueba de nuevo.</div>
+    {% endif %}
+    <form method="post">
+      {% csrf_token %}
+      <p><input type="text" name="username" autofocus required class="form-control" placeholder="Nombre de usuario"></p>
+      <p><input type="password" name="password" required class="form-control" placeholder="Contraseña"></p>
+      <p><input type="submit" class="btn btn-primary w-100" value="Acceder"></p>
+    </form>
+    <p class="mt-3">¿Olvidaste tu clave? Puedes restaurarla <a href="{% url 'password_reset' %}">aquí</a>.</p>
+  </div>
+</div>
+{% endblock %}

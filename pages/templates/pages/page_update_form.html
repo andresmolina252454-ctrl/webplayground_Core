@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+{% block title %}Editar Página{% endblock %}
+{% block content %}
+<h2>Editar página</h2>
+{% if 'ok' in request.GET %}
+    <div class="alert alert-success">Página editada correctamente.</div>
+{% endif %}
+<form method="post" class="mt-3">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Actualizar</button>
+</form>
+{% endblock %}
+{% include 'pages/includes/pages_menu.html' %}

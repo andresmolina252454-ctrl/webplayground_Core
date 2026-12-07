@@ -1,0 +1,21 @@
+{% extends 'core/base.html' %}
+{% block title %}Perfil{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <h3 class="mb-4">Perfil de usuario</h3>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <p class="mt-3">
+        Email actual: <strong>{{ request.user.email }}</strong>
+        (<a href="{% url 'profile_email' %}">Editar email</a>)
+      </p>
+      <p>
+        Contraseña: (<a href="{% url 'password_change' %}">Cambiar contraseña</a>)
+      </p>
+      <input type="submit" class="btn btn-primary w-100 mt-3" value="Actualizar perfil">
+    </form>
+  </div>
+</div>
+{% endblock %}
