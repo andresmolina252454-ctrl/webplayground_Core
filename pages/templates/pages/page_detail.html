@@ -1,28 +1,42 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static user_extras %}
 {% block title %}{{ page.title }}{% endblock %}
 {% block content %}
 {% include 'pages/includes/pages_menu.html' %}
 <div class="container mt-4 mb-5">
   <div class="row justify-content-center">
     <div class="col-md-9">
-      <h2>{{ page.title }}</h2>
+      <h2 class="mb-3">{{ page.title }}</h2>
 
-      <!-- Autor con su foto de perfil y fecha -->
-      <div class="d-flex align-items-center border-bottom pb-3 mb-3">
-        {% if page.author and page.author.profile.avatar %}
-          <img src="{{ page.author.profile.avatar.url }}" alt="{{ page.author.username }}" class="author-avatar-md mr-3">
-        {% else %}
-          <img src="{% static 'core/img/placeholder.png' %}" alt="Autor" class="author-avatar-md mr-3">
-        {% endif %}
-        <div>
-          <div class="font-weight-bold text-dark">
-            {% if page.author %}{{ page.author.username }}{% else %}Administrador{% endif %}
-          </div>
-          <div class="text-muted small">
-            Publicado el {{ page.created|date:"d/m/Y H:i" }}
+      <!-- Autor con su foto de perfil, bio y fecha -->
+      <div class="d-flex align-items-center justify-content-between flex-wrap border-bottom pb-3 mb-3">
+        <div class="d-flex align-items-center">
+          {% user_avatar_url page.author as author_img %}
+          <img src="{{ author_img }}" alt="{% if page.author %}{{ page.author.username }}{% else %}Administrador{% endif %}" class="author-avatar-md mr-3" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+          <div>
+            <div class="font-weight-bold text-dark">
+              {% if page.author %}
+                <a href="{% url 'pages:pages' %}?author={{ page.author.id }}" class="text-dark">{{ page.author.username }}</a>
+                {% if page.author.is_staff or page.author.is_superuser %}
+                  <span class="badge badge-red-soft ml-1">Admin</span>
+                {% endif %}
+              {% else %}
+                Administrador
+              {% endif %}
+            </div>
+            <div class="text-muted small">
+              Publicado el {{ page.created|date:"d/m/Y H:i" }}
+              {% if page.author and page.author.profile.bio %}
+                &middot; <span>{{ page.author.profile.bio|truncatechars:75 }}</span>
+              {% endif %}
+            </div>
           </div>
         </div>
+        {% if page.author %}
+          <a href="{% url 'pages:pages' %}?author={{ page.author.id }}" class="btn btn-sm btn-outline-secondary mt-2 mt-sm-0">
+            Más de {{ page.author.username }}
+          </a>
+        {% endif %}
       </div>
 
       {% if page.image %}
@@ -48,32 +62,32 @@
       {% if page.contact or page.link %}
       <div class="post-contact-box mt-4">
         <div class="d-flex align-items-center mb-2">
-          {% if page.author and page.author.profile.avatar %}
-            <img src="{{ page.author.profile.avatar.url }}" alt="{{ page.author.username }}" class="author-avatar-sm">
-          {% else %}
-            <img src="{% static 'core/img/placeholder.png' %}" alt="Autor" class="author-avatar-sm">
-          {% endif %}
+          {% user_avatar_url page.author as contact_avatar %}
+          <img src="{{ contact_avatar }}" alt="{% if page.author %}{{ page.author.username }}{% else %}Autor{% endif %}" class="author-avatar-sm" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
           <strong class="text-dark">
             Información de contacto de {% if page.author %}{{ page.author.username }}{% else %}el autor{% endif %}
           </strong>
         </div>
 
         {% if page.contact_info %}
-          <div class="mb-2">
+          <div class="d-flex flex-wrap align-items-center mb-2">
             <i class="fa fa-address-card-o text-danger mr-2"></i>
             <span class="text-muted mr-1">Contacto:</span>
             {% if page.contact_info.type == 'email' %}
-              <a href="{{ page.contact_info.url }}">{{ page.contact_info.label }}</a>
+              <a href="{{ page.contact_info.url }}" class="mr-2">{{ page.contact_info.label }}</a>
             {% elif page.contact_info.type == 'url' %}
-              <a href="{{ page.contact_info.url }}" target="_blank" rel="noopener noreferrer">{{ page.contact_info.label }}</a>
+              <a href="{{ page.contact_info.url }}" target="_blank" rel="noopener noreferrer" class="mr-2">{{ page.contact_info.label }}</a>
             {% elif page.contact_info.type == 'phone' %}
               <a href="{{ page.contact_info.tel_url }}" class="mr-2">{{ page.contact_info.label }}</a>
-              <a href="{{ page.contact_info.wa_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-0 px-2">
+              <a href="{{ page.contact_info.wa_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-0 px-2 mr-2">
                 <i class="fa fa-whatsapp mr-1"></i>WhatsApp
               </a>
             {% else %}
-              <span>{{ page.contact_info.label }}</span>
+              <span class="mr-2 font-weight-bold">{{ page.contact_info.label }}</span>
             {% endif %}
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2 copy-contact-btn" data-copy="{{ page.contact_info.label }}">
+              <i class="fa fa-copy mr-1"></i>Copiar
+            </button>
           </div>
         {% endif %}
 

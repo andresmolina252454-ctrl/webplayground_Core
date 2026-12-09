@@ -4,7 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.views.static import serve
 from pages.urls import pages_patterns
-from registration.views import CustomLoginView
+from registration.views import CustomLoginView, CustomPasswordResetView
 
 urlpatterns = [
     path('', include('core.urls')),
@@ -12,13 +12,15 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     # Vista personalizada de inicio de sesión con Correo y Contraseña
     path('accounts/login/', CustomLoginView.as_view(), name='login'),
-    # Paths de Auth de Django (logout, password_reset, password_change, etc.)
+    # Vista personalizada de recuperación de contraseña con validación y correo HTML
+    path('accounts/password_reset/', CustomPasswordResetView.as_view(), name='password_reset'),
+    # Paths de Auth de Django (logout, password_reset_done, reset, password_change, etc.)
     path('accounts/', include('django.contrib.auth.urls')),
-    # Paths personalizados de registro y perfil
+    # Paths personalizados de registro, perfil y administración de usuarios
     path('accounts/', include('registration.urls')),
 ]
 
-# Servir archivos multimedia (fotos de perfil) tanto en desarrollo como en producción local
+# Servir archivos multimedia (fotos de perfil y publicaciones)
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 else:

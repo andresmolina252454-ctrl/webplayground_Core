@@ -4,16 +4,16 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>{% block title %}{% endblock %} | Web Playground</title>
-    {% load static %}
+    {% load static user_extras %}
     <!-- Fuentes -->
     <link href="https://fonts.googleapis.com/css?family=Raleway:400,400i,500,600,700" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Lora:400,400i,700,700i" rel="stylesheet">
     <!-- Estilos -->
     <link href="{% static 'core/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'core/vendor/font-awesome/css/font-awesome.min.css' %}" rel="stylesheet" type="text/css">
-    <link href="{% static 'core/css/main.css' %}?v=2" rel="stylesheet">
+    <link href="{% static 'core/css/main.css' %}?v=3" rel="stylesheet">
   </head>
-  <body>
+  <body class="d-flex flex-column min-vh-100">
     <!-- Navegación -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-red">
       <div class="container">
@@ -29,6 +29,15 @@
             <li class="nav-item {% if request.resolver_match.app_name == 'pages' %}active{% endif %}">
               <a class="nav-link" href="{% url 'pages:pages' %}">Páginas</a>
             </li>
+            {% if request.user.is_authenticated %}
+              {% if request.user.is_staff or request.user.is_superuser %}
+              <li class="nav-item {% if request.resolver_match.url_name == 'admin_users' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'admin_users' %}">
+                  <i class="fa fa-users mr-1"></i>Administrar usuarios
+                </a>
+              </li>
+              {% endif %}
+            {% endif %}
           </ul>
           <ul class="navbar-nav">
             {% if not request.user.is_authenticated %}
@@ -40,11 +49,13 @@
               </li>
             {% else %}
               <li class="nav-item {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_email' %}active{% endif %}">
-                <a class="nav-link" href="{% url 'profile' %}">
-                  {% if request.user.profile.avatar %}
-                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" class="nav-avatar">
+                <a class="nav-link d-flex align-items-center" href="{% url 'profile' %}">
+                  {% user_avatar_url request.user as current_avatar %}
+                  <img src="{{ current_avatar }}" alt="{{ request.user.username }}" class="nav-avatar" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+                  <span>Perfil ({{ request.user.username }})</span>
+                  {% if request.user.is_staff or request.user.is_superuser %}
+                    <span class="badge badge-light text-danger ml-2" style="font-size:0.7rem;">Admin</span>
                   {% endif %}
-                  Perfil ({{ request.user.username }})
                 </a>
               </li>
               <li class="nav-item">
@@ -60,11 +71,32 @@
     </nav>
 
     <!-- Contenido -->
-    {% block content %}{% endblock %}
+    <div class="flex-grow-1">
+      {% block content %}{% endblock %}
+    </div>
+
+    <!-- Pie de página limpio -->
+    <footer class="footer-clean mt-auto py-3">
+      <div class="container d-flex flex-wrap justify-content-between align-items-center small text-muted">
+        <span><strong>Web Playground</strong> &middot; Plataforma de publicaciones y comunidad</span>
+        <div>
+          <a href="{% url 'pages:pages' %}" class="text-muted mr-3">Explorar</a>
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'profile' %}" class="text-muted">Mi perfil</a>
+            {% if request.user.is_staff or request.user.is_superuser %}
+              <span class="mx-2">&middot;</span>
+              <a href="{% url 'admin_users' %}" class="text-muted">Panel Admin</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'login' %}" class="text-muted">Acceder</a>
+          {% endif %}
+        </div>
+      </div>
+    </footer>
 
     <!-- Javascript -->
     <script src="{% static 'core/vendor/jquery/jquery.min.js' %}"></script>
     <script src="{% static 'core/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'core/js/main.js' %}"></script>
+    <script src="{% static 'core/js/main.js' %}?v=3"></script>
   </body>
 </html>

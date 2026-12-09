@@ -58,4 +58,40 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     });
+
+    // Botones rápidos para autorrellenar contacto o enlace desde el perfil
+    document.querySelectorAll('.fill-contact-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const field = document.getElementById('id_contact');
+            if (field) {
+                field.value = btn.getAttribute('data-value') || '';
+                field.focus();
+            }
+        });
+    });
+
+    document.querySelectorAll('.fill-link-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const field = document.getElementById('id_link');
+            if (field) {
+                field.value = btn.getAttribute('data-value') || '';
+                field.focus();
+            }
+        });
+    });
+
+    // Botón copiar información de contacto al portapapeles
+    document.querySelectorAll('.copy-contact-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            const text = btn.getAttribute('data-copy');
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () {
+                    const original = btn.innerHTML;
+                    btn.innerHTML = '<i class="fa fa-check text-success mr-1"></i>Copiado';
+                    setTimeout(function () { btn.innerHTML = original; }, 1800);
+                });
+            }
+        });
+    });
 });

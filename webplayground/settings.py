@@ -110,6 +110,7 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'andresmolina252454@gmail.com'
 EMAIL_HOST_PASSWORD = 'yjpmbvioxdkpfaty'
 DEFAULT_FROM_EMAIL = 'Webplayground <andresmolina252454@gmail.com>'
+EMAIL_TIMEOUT = 15
 
 # Respaldo local en archivos (descomentar solo si trabajas sin internet):
 # EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'

@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static user_extras %}
 {% block title %}Crear página{% endblock %}
 {% block content %}
 {% include 'pages/includes/pages_menu.html' %}
@@ -8,7 +8,15 @@
     <div class="row justify-content-center">
       <div class="col-md-7">
         <div class="clean-form-wrapper">
-          <h3 class="clean-form-title">Crear página</h3>
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="clean-form-title mb-0">Crear página</h3>
+            <div class="d-flex align-items-center small text-muted">
+              {% user_avatar_url request.user as my_avatar %}
+              <img src="{{ my_avatar }}" alt="{{ request.user.username }}" class="author-avatar-sm" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+              <span>Publicando como <strong>{{ request.user.username }}</strong></span>
+            </div>
+          </div>
+
           <form action="" method="post" enctype="multipart/form-data">
             {% csrf_token %}
             {% if form.errors %}
@@ -50,16 +58,30 @@
             </div>
 
             <div class="form-group">
-              <label for="{{ form.contact.id_for_label }}">Contacto (opcional)</label>
+              <div class="d-flex justify-content-between align-items-center">
+                <label for="{{ form.contact.id_for_label }}" class="mb-1">Información de contacto (opcional)</label>
+                {% if request.user.email %}
+                  <button type="button" class="btn btn-link btn-sm p-0 fill-contact-btn" data-value="{{ request.user.email }}">
+                    + Usar mi correo ({{ request.user.email }})
+                  </button>
+                {% endif %}
+              </div>
               {{ form.contact }}
-              <small class="form-text text-muted">Puedes dejar tu teléfono, WhatsApp, correo o usuario para que te contacten.</small>
+              <small class="form-text text-muted">Opcional: escribe tu número de WhatsApp/teléfono, correo electrónico o usuario si deseas que te contacten.</small>
               {{ form.contact.errors }}
             </div>
 
             <div class="form-group">
-              <label for="{{ form.link.id_for_label }}">Enlace (opcional)</label>
+              <div class="d-flex justify-content-between align-items-center">
+                <label for="{{ form.link.id_for_label }}" class="mb-1">Enlace web (opcional)</label>
+                {% if request.user.profile.link %}
+                  <button type="button" class="btn btn-link btn-sm p-0 fill-link-btn" data-value="{{ request.user.profile.link }}">
+                    + Usar enlace de mi perfil
+                  </button>
+                {% endif %}
+              </div>
               {{ form.link }}
-              <small class="form-text text-muted">Agrega un enlace web relacionado con tu publicación (ej. https://...).</small>
+              <small class="form-text text-muted">Agrega un enlace relacionado con tu publicación (ej. https://...).</small>
               {{ form.link.errors }}
             </div>
 
@@ -72,7 +94,7 @@
             {% endif %}
 
             <div class="mt-4">
-              <input type="submit" class="btn btn-primary btn-block" value="Crear página" />
+              <input type="submit" class="btn btn-primary btn-block" value="Publicar página" />
             </div>
           </form>
         </div>

@@ -2,8 +2,9 @@ from django.views.generic.list import ListView
 from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 from django.db.models import Q
+from django.contrib.auth.models import User
 from django.contrib.auth.mixins import LoginRequiredMixin
 from .models import Page
 from .forms import PageForm
@@ -29,24 +30,49 @@ class AuthorOrStaffRequiredMixin(LoginRequiredMixin):
 
 class PageListView(ListView):
     model = Page
+    paginate_by = 10
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related('author', 'author__profile')
+        # Ocultar publicaciones de usuarios suspendidos a usuarios normales
+        if not (self.request.user.is_authenticated and (self.request.user.is_staff or self.request.user.is_superuser)):
+            queryset = queryset.filter(Q(author__isnull=True) | Q(author__is_active=True))
+
         q = self.request.GET.get('q', '').strip()
         if q:
             queryset = queryset.filter(
                 Q(title__icontains=q) |
                 Q(content__icontains=q) |
-                Q(author__username__icontains=q)
+                Q(author__username__icontains=q) |
+                Q(contact__icontains=q)
             )
+
         if self.request.GET.get('mine') == '1' and self.request.user.is_authenticated:
             queryset = queryset.filter(author=self.request.user)
+
+        author_id = self.request.GET.get('author', '').strip()
+        if author_id.isdigit():
+            queryset = queryset.filter(author_id=int(author_id))
+
+        sort = self.request.GET.get('sort', 'default')
+        if sort == 'newest':
+            queryset = queryset.order_by('-created')
+        elif sort == 'oldest':
+            queryset = queryset.order_by('created')
+        else:
+            queryset = queryset.order_by('order', '-created', 'title')
+
         return queryset
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['search_query'] = self.request.GET.get('q', '').strip()
         context['only_mine'] = (self.request.GET.get('mine') == '1')
+        context['current_sort'] = self.request.GET.get('sort', 'default')
+        author_id = self.request.GET.get('author', '').strip()
+        context['filter_author'] = None
+        if author_id.isdigit():
+            context['filter_author'] = User.objects.filter(pk=int(author_id)).first()
         return context
 
 
@@ -54,7 +80,10 @@ class PageDetailView(DetailView):
     model = Page
 
     def get_queryset(self):
-        return super().get_queryset().select_related('author', 'author__profile')
+        qs = super().get_queryset().select_related('author', 'author__profile')
+        if not (self.request.user.is_authenticated and (self.request.user.is_staff or self.request.user.is_superuser)):
+            qs = qs.filter(Q(author__isnull=True) | Q(author__is_active=True))
+        return qs
 
 
 class PageCreate(LoginRequiredMixin, CreateView):

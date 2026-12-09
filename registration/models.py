@@ -1,7 +1,9 @@
+import os
+import uuid
 from django.db import models
 from django.contrib.auth.models import User
 from django.dispatch import receiver
-from django.db.models.signals import post_save
+from django.db.models.signals import post_save, post_delete
 
 
 def custom_upload_to(instance, filename):
@@ -12,7 +14,9 @@ def custom_upload_to(instance, filename):
                 old_instance.avatar.delete(save=False)
         except Profile.DoesNotExist:
             pass
-    return f'profiles/{filename}'
+    ext = os.path.splitext(filename)[1].lower() or '.png'
+    uid = instance.user_id or uuid.uuid4().hex[:6]
+    return f'profiles/avatar_{uid}_{uuid.uuid4().hex[:8]}{ext}'
 
 
 class Profile(models.Model):
@@ -37,5 +41,10 @@ class Profile(models.Model):
 
 @receiver(post_save, sender=User)
 def ensure_profile_exists(sender, instance, **kwargs):
-    if kwargs.get('created', False):
-        Profile.objects.get_or_create(user=instance)
+    Profile.objects.get_or_create(user=instance)
+
+
+@receiver(post_delete, sender=Profile)
+def cleanup_profile_avatar(sender, instance, **kwargs):
+    if instance.avatar:
+        instance.avatar.delete(save=False)

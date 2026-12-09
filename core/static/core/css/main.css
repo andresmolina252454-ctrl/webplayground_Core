@@ -303,3 +303,108 @@ a:hover {
     border-radius: 6px;
     padding: 1rem 1.2rem;
 }
+
+
+/* ==========================================================================
+   Estilos adicionales v3: Autor destacado, Contacto en feed, Home y Panel Admin
+   ========================================================================== */
+.author-avatar-list {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--red-border);
+    margin-right: 9px;
+    vertical-align: middle;
+}
+
+.contact-inline-chip {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    background-color: var(--red-soft);
+    border: 1px solid var(--red-border);
+    border-radius: 20px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+/* Home stats y publicaciones recientes */
+.stat-pill-card {
+    background-color: #ffffff;
+    border: 1px solid #e9ecef;
+    border-top: 3px solid var(--red-primary);
+    border-radius: 6px;
+    padding: 1rem 0.75rem;
+}
+
+.stat-pill-number {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2328;
+    line-height: 1.2;
+}
+
+.stat-pill-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 0.2rem;
+}
+
+.recent-post-card {
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.recent-post-card:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.recent-post-thumb {
+    height: 170px;
+    object-fit: cover;
+}
+
+/* Panel de Administración de Usuarios */
+.admin-kpi-card {
+    background-color: #ffffff;
+    border: 1px solid #e9ecef;
+    border-left: 4px solid var(--red-primary);
+    border-radius: 6px;
+    padding: 1rem 1.15rem;
+}
+
+.admin-kpi-value {
+    font-size: 1.65rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.admin-kpi-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
+}
+
+.admin-filter-box {
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 1rem 1.15rem;
+}
+
+.admin-users-table-wrap {
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    background-color: #ffffff;
+}
+
+.admin-users-table-wrap td {
+    vertical-align: middle !important;
+}
+
+.footer-clean {
+    border-top: 1px solid #e9ecef;
+    background-color: #fafafa;
+}

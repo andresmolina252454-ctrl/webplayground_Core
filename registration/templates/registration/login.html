@@ -9,7 +9,13 @@
         {% if 'register' in request.GET %}
           <div class="alert alert-success">Usuario registrado correctamente, ya puedes identificarte con tu correo electrónico.</div>
         {% endif %}
-        {% if form.errors or form.non_field_errors %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">
+            {% for err in form.non_field_errors %}
+              <div>{{ err }}</div>
+            {% endfor %}
+          </div>
+        {% elif form.errors %}
           <div class="alert alert-danger">Correo electrónico o contraseña incorrectos, prueba de nuevo.</div>
         {% endif %}
         <form method="post">

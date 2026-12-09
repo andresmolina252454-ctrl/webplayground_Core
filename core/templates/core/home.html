@@ -1,20 +1,81 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static user_extras %}
 {% block title %}Inicio{% endblock %}
 {% block content %}
 <div class="container">
   <div class="home-classic-hero">
     <h1>Web Playground</h1>
     <div class="home-red-divider"></div>
-    <p class="lead text-muted">CBV, autenticación, registros, perfiles y publicaciones multimedia</p>
+    <p class="lead text-muted">Publicaciones multimedia, perfiles verificados y contacto directo con los autores</p>
     <div class="mt-4">
       <a href="{% url 'pages:pages' %}" class="btn btn-primary mr-2">Explorar páginas</a>
       {% if request.user.is_authenticated %}
         <a href="{% url 'pages:create' %}" class="btn btn-outline-primary">Crear página</a>
       {% else %}
-        <a href="{% url 'login' %}" class="btn btn-outline-primary">Acceder</a>
+        <a href="{% url 'signup' %}" class="btn btn-outline-primary">Crear cuenta</a>
       {% endif %}
     </div>
+
+    <!-- Indicadores rápidos de la comunidad -->
+    <div class="row justify-content-center mt-5">
+      <div class="col-md-3 col-6 mb-3">
+        <div class="stat-pill-card">
+          <div class="stat-pill-number">{{ total_pages }}</div>
+          <div class="stat-pill-label">Publicaciones</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-6 mb-3">
+        <div class="stat-pill-card">
+          <div class="stat-pill-number">{{ total_users }}</div>
+          <div class="stat-pill-label">Usuarios activos</div>
+        </div>
+      </div>
+      <div class="col-md-3 col-12 mb-3">
+        <div class="stat-pill-card">
+          <div class="stat-pill-number"><i class="fa fa-comments-o text-danger"></i></div>
+          <div class="stat-pill-label">Contacto directo</div>
+        </div>
+      </div>
+    </div>
   </div>
+
+  {% if recent_pages %}
+  <div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Publicaciones recientes</h4>
+      <a href="{% url 'pages:pages' %}" class="small font-weight-bold">Ver todas &rarr;</a>
+    </div>
+    <div class="row">
+      {% for page in recent_pages %}
+      <div class="col-md-4 mb-4">
+        <div class="card h-100 recent-post-card">
+          {% if page.image %}
+            <a href="{% url 'pages:page' page.id page.title|slugify %}">
+              <img src="{{ page.image.url }}" class="card-img-top recent-post-thumb" alt="{{ page.title }}">
+            </a>
+          {% endif %}
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title mb-2">
+              <a href="{% url 'pages:page' page.id page.title|slugify %}" class="text-dark">{{ page.title }}</a>
+            </h5>
+            <div class="d-flex align-items-center mb-2 small text-muted">
+              {% user_avatar_url page.author as author_img %}
+              <img src="{{ author_img }}" alt="{% if page.author %}{{ page.author.username }}{% else %}Admin{% endif %}" class="author-avatar-sm" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+              <span><strong>{% if page.author %}{{ page.author.username }}{% else %}Administrador{% endif %}</strong> &middot; {{ page.created|date:"d/m/Y" }}</span>
+            </div>
+            <p class="card-text text-muted small flex-grow-1">{{ page.content|truncatewords:20 }}</p>
+            <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+              <a href="{% url 'pages:page' page.id page.title|slugify %}" class="small font-weight-bold">Leer más</a>
+              {% if page.contact %}
+                <span class="badge badge-red-soft"><i class="fa fa-address-book-o mr-1"></i>Contacto</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
 </div>
 {% endblock %}

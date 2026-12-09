@@ -1,5 +1,5 @@
 {% extends 'core/base.html' %}
-{% load static %}
+{% load static user_extras %}
 {% block title %}Páginas{% endblock %}
 {% block content %}
 {% include 'pages/includes/pages_menu.html' %}
@@ -15,9 +15,17 @@
   {% endif %}
 
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-    <h2 class="mb-2 mb-md-0">
-      {% if only_mine %}Mis Páginas{% else %}Páginas{% endif %}
-    </h2>
+    <div>
+      <h2 class="mb-0">
+        {% if only_mine %}
+          Mis Páginas
+        {% elif filter_author %}
+          Publicaciones de {{ filter_author.username }}
+        {% else %}
+          Páginas
+        {% endif %}
+      </h2>
+    </div>
     {% if request.user.is_authenticated %}
       <a href="{% url 'pages:create' %}" class="btn btn-primary">Crear página</a>
     {% else %}
@@ -25,18 +33,32 @@
     {% endif %}
   </div>
 
-  <!-- Buscador -->
+  <!-- Buscador y ordenamiento -->
   <form method="get" class="mb-4">
-    <div class="input-group">
-      <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Buscar por título, contenido o autor...">
-      {% if only_mine %}
-        <input type="hidden" name="mine" value="1">
-      {% endif %}
-      <div class="input-group-append">
-        <button type="submit" class="btn btn-primary">Buscar</button>
-        {% if search_query or only_mine %}
-          <a href="{% url 'pages:pages' %}" class="btn btn-outline-secondary">Limpiar</a>
-        {% endif %}
+    <div class="row">
+      <div class="col-md-8 mb-2 mb-md-0">
+        <div class="input-group">
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Buscar por título, contenido, autor o contacto...">
+          {% if only_mine %}
+            <input type="hidden" name="mine" value="1">
+          {% endif %}
+          {% if filter_author %}
+            <input type="hidden" name="author" value="{{ filter_author.id }}">
+          {% endif %}
+          <div class="input-group-append">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            {% if search_query or only_mine or filter_author or current_sort != 'default' %}
+              <a href="{% url 'pages:pages' %}" class="btn btn-outline-secondary">Limpiar</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <select name="sort" class="form-control" onchange="this.form.submit()">
+          <option value="default" {% if current_sort == 'default' %}selected{% endif %}>Orden: Destacadas</option>
+          <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Más recientes primero</option>
+          <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Más antiguas primero</option>
+        </select>
       </div>
     </div>
   </form>
@@ -52,35 +74,60 @@
       </div>
       {% endif %}
       <div class="{% if page.image %}col-md-9{% else %}col-12{% endif %}">
-        <h4 class="mb-1">
-          <a href="{% url 'pages:page' page.id page.title|slugify %}" class="text-dark">{{ page.title }}</a>
-        </h4>
-        <div class="d-flex flex-wrap align-items-center text-muted small mb-2">
-          {% if page.author and page.author.profile.avatar %}
-            <img src="{{ page.author.profile.avatar.url }}" alt="{{ page.author.username }}" class="author-avatar-sm">
+        <!-- Autor con foto de perfil visible -->
+        <div class="d-flex flex-wrap align-items-center mb-2">
+          {% user_avatar_url page.author as author_img %}
+          {% if page.author %}
+            <a href="{% url 'pages:pages' %}?author={{ page.author.id }}" class="d-inline-flex align-items-center text-decoration-none mr-2" title="Ver publicaciones de {{ page.author.username }}">
+              <img src="{{ author_img }}" alt="{{ page.author.username }}" class="author-avatar-list" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+              <strong class="text-dark">{{ page.author.username }}</strong>
+            </a>
+            {% if page.author.is_staff or page.author.is_superuser %}
+              <span class="badge badge-red-soft mr-2">Admin</span>
+            {% endif %}
           {% else %}
-            <img src="{% static 'core/img/placeholder.png' %}" alt="Autor" class="author-avatar-sm">
+            <img src="{% static 'core/img/placeholder.png' %}" alt="Administrador" class="author-avatar-list">
+            <strong class="text-dark mr-2">Administrador</strong>
           {% endif %}
-          <span>
-            Publicado por <strong>{% if page.author %}{{ page.author.username }}{% else %}Administrador{% endif %}</strong>
-            &middot; {{ page.created|date:"d/m/Y H:i" }}
-          </span>
+          <span class="text-muted small">&middot; {{ page.created|date:"d/m/Y H:i" }}</span>
           {% if page.image %}
             <span class="badge badge-red-soft ml-2">Foto</span>
           {% endif %}
           {% if page.video %}
             <span class="badge badge-red ml-1">Video</span>
           {% endif %}
-          {% if page.contact %}
-            <span class="badge badge-light border ml-1"><i class="fa fa-address-book-o text-danger mr-1"></i>Contacto</span>
-          {% endif %}
-          {% if page.link %}
-            <span class="badge badge-light border ml-1"><i class="fa fa-link text-danger mr-1"></i>Enlace</span>
-          {% endif %}
         </div>
-        <p class="mb-2">{{ page.content|truncatewords:30 }}</p>
-        <div>
-          <a href="{% url 'pages:page' page.id page.title|slugify %}">Leer más</a>
+
+        <h4 class="mb-2">
+          <a href="{% url 'pages:page' page.id page.title|slugify %}" class="text-dark">{{ page.title }}</a>
+        </h4>
+
+        <p class="mb-2 text-secondary">{{ page.content|truncatewords:32 }}</p>
+
+        <!-- Contacto directo visible si el autor lo agregó -->
+        {% if page.contact_info %}
+        <div class="mb-2">
+          <span class="contact-inline-chip">
+            <i class="fa fa-address-book-o text-danger mr-1"></i>
+            <span class="text-muted mr-1">Contacto:</span>
+            {% if page.contact_info.type == 'email' %}
+              <a href="{{ page.contact_info.url }}">{{ page.contact_info.label }}</a>
+            {% elif page.contact_info.type == 'url' %}
+              <a href="{{ page.contact_info.url }}" target="_blank" rel="noopener noreferrer">{{ page.contact_info.label }}</a>
+            {% elif page.contact_info.type == 'phone' %}
+              <a href="{{ page.contact_info.tel_url }}" class="mr-2">{{ page.contact_info.label }}</a>
+              <a href="{{ page.contact_info.wa_url }}" target="_blank" rel="noopener noreferrer" class="text-success font-weight-bold">
+                <i class="fa fa-whatsapp"></i> WhatsApp
+              </a>
+            {% else %}
+              <span>{{ page.contact_info.label }}</span>
+            {% endif %}
+          </span>
+        </div>
+        {% endif %}
+
+        <div class="small">
+          <a href="{% url 'pages:page' page.id page.title|slugify %}" class="font-weight-bold">Leer más</a>
           {% if page.link %}
             | <a href="{{ page.link }}" target="_blank" rel="noopener noreferrer">Visitar enlace</a>
           {% endif %}
@@ -95,12 +142,32 @@
     </div>
   </div>
   {% empty %}
-  <div class="py-4 text-center text-muted">
-    <p class="mb-2">No hay páginas registradas.</p>
+  <div class="py-5 text-center text-muted">
+    <p class="mb-2">No se encontraron páginas con esos criterios.</p>
     {% if request.user.is_authenticated %}
-      <a href="{% url 'pages:create' %}" class="btn btn-primary btn-sm">Crear la primera página</a>
+      <a href="{% url 'pages:create' %}" class="btn btn-primary btn-sm">Crear una publicación</a>
     {% endif %}
   </div>
   {% endfor %}
+
+  {% if is_paginated %}
+  <nav aria-label="Paginación de páginas" class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if only_mine %}&mine=1{% endif %}{% if filter_author %}&author={{ filter_author.id }}{% endif %}{% if current_sort != 'default' %}&sort={{ current_sort }}{% endif %}">&laquo; Anterior</a>
+        </li>
+      {% endif %}
+      <li class="page-item disabled">
+        <span class="page-link">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+      </li>
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if only_mine %}&mine=1{% endif %}{% if filter_author %}&author={{ filter_author.id }}{% endif %}{% if current_sort != 'default' %}&sort={{ current_sort }}{% endif %}">Siguiente &raquo;</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
 </div>
 {% endblock %}
