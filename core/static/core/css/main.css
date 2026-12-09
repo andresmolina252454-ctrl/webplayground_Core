@@ -276,3 +276,30 @@ a:hover {
     line-height: 1.75;
     color: #2b3036;
 }
+
+/* Foto de autor y bloque opcional de contacto en publicaciones */
+.author-avatar-sm {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid var(--red-border);
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.author-avatar-md {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--red-primary);
+}
+
+.post-contact-box {
+    background-color: var(--red-soft);
+    border: 1px solid var(--red-border);
+    border-left: 4px solid var(--red-primary);
+    border-radius: 6px;
+    padding: 1rem 1.2rem;
+}

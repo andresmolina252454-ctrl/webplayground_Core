@@ -1,4 +1,5 @@
 {% extends 'core/base.html' %}
+{% load static %}
 {% block title %}Páginas{% endblock %}
 {% block content %}
 {% include 'pages/includes/pages_menu.html' %}
@@ -54,19 +55,35 @@
         <h4 class="mb-1">
           <a href="{% url 'pages:page' page.id page.title|slugify %}" class="text-dark">{{ page.title }}</a>
         </h4>
-        <p class="text-muted small mb-2">
-          Publicado por <strong>{% if page.author %}{{ page.author.username }}{% else %}Administrador{% endif %}</strong>
-          &middot; {{ page.created|date:"d/m/Y H:i" }}
+        <div class="d-flex flex-wrap align-items-center text-muted small mb-2">
+          {% if page.author and page.author.profile.avatar %}
+            <img src="{{ page.author.profile.avatar.url }}" alt="{{ page.author.username }}" class="author-avatar-sm">
+          {% else %}
+            <img src="{% static 'core/img/placeholder.png' %}" alt="Autor" class="author-avatar-sm">
+          {% endif %}
+          <span>
+            Publicado por <strong>{% if page.author %}{{ page.author.username }}{% else %}Administrador{% endif %}</strong>
+            &middot; {{ page.created|date:"d/m/Y H:i" }}
+          </span>
           {% if page.image %}
             <span class="badge badge-red-soft ml-2">Foto</span>
           {% endif %}
           {% if page.video %}
             <span class="badge badge-red ml-1">Video</span>
           {% endif %}
-        </p>
+          {% if page.contact %}
+            <span class="badge badge-light border ml-1"><i class="fa fa-address-book-o text-danger mr-1"></i>Contacto</span>
+          {% endif %}
+          {% if page.link %}
+            <span class="badge badge-light border ml-1"><i class="fa fa-link text-danger mr-1"></i>Enlace</span>
+          {% endif %}
+        </div>
         <p class="mb-2">{{ page.content|truncatewords:30 }}</p>
         <div>
           <a href="{% url 'pages:page' page.id page.title|slugify %}">Leer más</a>
+          {% if page.link %}
+            | <a href="{{ page.link }}" target="_blank" rel="noopener noreferrer">Visitar enlace</a>
+          {% endif %}
           {% if request.user.is_authenticated %}
             {% if request.user == page.author or request.user.is_staff or request.user.is_superuser %}
               | <a href="{% url 'pages:update' page.id %}">Editar</a>

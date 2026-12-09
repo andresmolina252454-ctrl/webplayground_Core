@@ -6,7 +6,7 @@ from .models import Page
 class PageForm(forms.ModelForm):
     class Meta:
         model = Page
-        fields = ['title', 'content', 'image', 'video', 'order']
+        fields = ['title', 'content', 'image', 'video', 'contact', 'link', 'order']
         widgets = {
             'title': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -26,6 +26,14 @@ class PageForm(forms.ModelForm):
                 'class': 'form-control-file',
                 'accept': 'video/mp4,video/webm,video/ogg,video/quicktime',
                 'id': 'id_video'
+            }),
+            'contact': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ej: +593 99 123 4567, correo@ejemplo.com o @usuario'
+            }),
+            'link': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'https://ejemplo.com'
             }),
             'order': forms.NumberInput(attrs={
                 'class': 'form-control',

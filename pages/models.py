@@ -1,4 +1,5 @@
 import os
+import re
 import uuid
 from django.db import models
 from django.contrib.auth.models import User
@@ -55,6 +56,20 @@ class Page(models.Model):
         verbose_name="Video",
         validators=[FileExtensionValidator(allowed_extensions=['mp4', 'webm', 'ogg', 'mov'])]
     )
+    contact = models.CharField(
+        verbose_name="Contacto (opcional)",
+        max_length=150,
+        null=True,
+        blank=True,
+        help_text="Teléfono, WhatsApp, correo electrónico o usuario de contacto."
+    )
+    link = models.URLField(
+        verbose_name="Enlace (opcional)",
+        max_length=250,
+        null=True,
+        blank=True,
+        help_text="Enlace externo relacionado con la publicación (ej. https://...)."
+    )
     order = models.SmallIntegerField(verbose_name="Orden", default=0)
     created = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de creación")
     updated = models.DateTimeField(auto_now=True, verbose_name="Fecha de edición")
@@ -66,6 +81,48 @@ class Page(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def contact_info(self):
+        """Devuelve datos listos para enlazar el contacto si es correo, teléfono/WhatsApp o URL."""
+        if not self.contact:
+            return None
+        raw = self.contact.strip()
+        if not raw:
+            return None
+
+        if re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', raw):
+            return {
+                'type': 'email',
+                'label': raw,
+                'url': f'mailto:{raw}',
+            }
+
+        if raw.startswith(('http://', 'https://')):
+            return {
+                'type': 'url',
+                'label': raw,
+                'url': raw,
+            }
+
+        digits = re.sub(r'\D', '', raw)
+        if re.fullmatch(r'[\+\d\s\-\(\)]{7,22}', raw) and len(digits) >= 7:
+            wa_digits = digits
+            if len(digits) == 10 and digits.startswith('09'):
+                wa_digits = '593' + digits[1:]
+            tel_clean = '+' + digits if raw.startswith('+') else digits
+            return {
+                'type': 'phone',
+                'label': raw,
+                'tel_url': f'tel:{tel_clean}',
+                'wa_url': f'https://wa.me/{wa_digits}',
+            }
+
+        return {
+            'type': 'text',
+            'label': raw,
+            'url': None,
+        }
 
 
 @receiver(post_delete, sender=Page)
