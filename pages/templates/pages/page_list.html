@@ -2,25 +2,88 @@
 {% block title %}Páginas{% endblock %}
 {% block content %}
 {% include 'pages/includes/pages_menu.html' %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2>Listado de Páginas</h2>
-    {% if request.user.is_staff %}
-        <a href="{% url 'pages:create' %}" class="btn btn-primary">Crear página</a>
+<div class="container mt-4 mb-5">
+  {% if 'created' in request.GET %}
+    <div class="alert alert-success">Página publicada correctamente.</div>
+  {% endif %}
+  {% if 'deleted' in request.GET %}
+    <div class="alert alert-warning">Página eliminada correctamente.</div>
+  {% endif %}
+  {% if 'denied' in request.GET %}
+    <div class="alert alert-danger">No tienes permiso para editar o eliminar esa publicación.</div>
+  {% endif %}
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h2 class="mb-2 mb-md-0">
+      {% if only_mine %}Mis Páginas{% else %}Páginas{% endif %}
+    </h2>
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'pages:create' %}" class="btn btn-primary">Crear página</a>
+    {% else %}
+      <a href="{% url 'login' %}" class="btn btn-outline-primary">Inicia sesión para publicar</a>
     {% endif %}
-</div>
-{% for page in page_list %}
-<div class="card mb-3">
-    <div class="card-body">
-        <h5>{{ page.title }}</h5>
-        <p>{{ page.content|truncatewords:30 }}</p>
-        <a href="{% url 'pages:page' page.id page.title|slugify %}" class="btn btn-sm btn-outline-primary">Leer más</a>
-        {% if request.user.is_staff %}
-            <a href="{% url 'pages:update' page.id %}" class="btn btn-sm btn-outline-secondary">Editar</a>
-            <a href="{% url 'pages:delete' page.id %}" class="btn btn-sm btn-outline-danger">Borrar</a>
+  </div>
+
+  <!-- Buscador -->
+  <form method="get" class="mb-4">
+    <div class="input-group">
+      <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Buscar por título, contenido o autor...">
+      {% if only_mine %}
+        <input type="hidden" name="mine" value="1">
+      {% endif %}
+      <div class="input-group-append">
+        <button type="submit" class="btn btn-primary">Buscar</button>
+        {% if search_query or only_mine %}
+          <a href="{% url 'pages:pages' %}" class="btn btn-outline-secondary">Limpiar</a>
         {% endif %}
+      </div>
     </div>
+  </form>
+
+  {% for page in page_list %}
+  <div class="page-item-row">
+    <div class="row align-items-start">
+      {% if page.image %}
+      <div class="col-md-3 mb-3 mb-md-0">
+        <a href="{% url 'pages:page' page.id page.title|slugify %}">
+          <img src="{{ page.image.url }}" alt="{{ page.title }}" class="page-list-thumb">
+        </a>
+      </div>
+      {% endif %}
+      <div class="{% if page.image %}col-md-9{% else %}col-12{% endif %}">
+        <h4 class="mb-1">
+          <a href="{% url 'pages:page' page.id page.title|slugify %}" class="text-dark">{{ page.title }}</a>
+        </h4>
+        <p class="text-muted small mb-2">
+          Publicado por <strong>{% if page.author %}{{ page.author.username }}{% else %}Administrador{% endif %}</strong>
+          &middot; {{ page.created|date:"d/m/Y H:i" }}
+          {% if page.image %}
+            <span class="badge badge-red-soft ml-2">Foto</span>
+          {% endif %}
+          {% if page.video %}
+            <span class="badge badge-red ml-1">Video</span>
+          {% endif %}
+        </p>
+        <p class="mb-2">{{ page.content|truncatewords:30 }}</p>
+        <div>
+          <a href="{% url 'pages:page' page.id page.title|slugify %}">Leer más</a>
+          {% if request.user.is_authenticated %}
+            {% if request.user == page.author or request.user.is_staff or request.user.is_superuser %}
+              | <a href="{% url 'pages:update' page.id %}">Editar</a>
+              | <a href="{% url 'pages:delete' page.id %}" class="text-danger">Borrar</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="py-4 text-center text-muted">
+    <p class="mb-2">No hay páginas registradas.</p>
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'pages:create' %}" class="btn btn-primary btn-sm">Crear la primera página</a>
+    {% endif %}
+  </div>
+  {% endfor %}
 </div>
-{% empty %}
-<p>No hay páginas registradas.</p>
-{% endfor %}
 {% endblock %}

@@ -3,9 +3,18 @@
 {% block title %}Inicio{% endblock %}
 {% block content %}
 <div class="container">
-  <div style="padding-top:50px; text-align:center;">
+  <div class="home-classic-hero">
     <h1>Web Playground</h1>
-    <p class="lead">CBV, autenticación, registros, perfiles y más</p>
+    <div class="home-red-divider"></div>
+    <p class="lead text-muted">CBV, autenticación, registros, perfiles y publicaciones multimedia</p>
+    <div class="mt-4">
+      <a href="{% url 'pages:pages' %}" class="btn btn-primary mr-2">Explorar páginas</a>
+      {% if request.user.is_authenticated %}
+        <a href="{% url 'pages:create' %}" class="btn btn-outline-primary">Crear página</a>
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-outline-primary">Acceder</a>
+      {% endif %}
+    </div>
   </div>
 </div>
 {% endblock %}

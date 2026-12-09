@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>{% block title %}{% endblock %}</title>
+    <title>{% block title %}{% endblock %} | Web Playground</title>
     {% load static %}
     <!-- Fuentes -->
-    <link href="https://fonts.googleapis.com/css?family=Raleway:400,400i,700,700i" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Raleway:400,400i,500,600,700" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Lora:400,400i,700,700i" rel="stylesheet">
     <!-- Estilos -->
     <link href="{% static 'core/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
@@ -15,32 +15,37 @@
   </head>
   <body>
     <!-- Navegación -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-red">
       <div class="container">
         <a class="navbar-brand" href="{% url 'home' %}">Playground</a>
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ned" aria-controls="ned" aria-expanded="false">
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ned" aria-controls="ned" aria-expanded="false" aria-label="Menú">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="collapse navbar-collapse" id="ned">
           <ul class="navbar-nav mr-auto">
-            <li class="nav-item">
+            <li class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
               <a class="nav-link" href="{% url 'home' %}">Inicio</a>
             </li>
-            <li class="nav-item">
+            <li class="nav-item {% if request.resolver_match.app_name == 'pages' %}active{% endif %}">
               <a class="nav-link" href="{% url 'pages:pages' %}">Páginas</a>
             </li>
           </ul>
           <ul class="navbar-nav">
             {% if not request.user.is_authenticated %}
-              <li class="nav-item">
+              <li class="nav-item {% if request.resolver_match.url_name == 'login' %}active{% endif %}">
                 <a class="nav-link" href="{% url 'login' %}">Acceder</a>
               </li>
-              <li class="nav-item">
+              <li class="nav-item {% if request.resolver_match.url_name == 'signup' %}active{% endif %}">
                 <a class="nav-link" href="{% url 'signup' %}">Registro</a>
               </li>
             {% else %}
-              <li class="nav-item">
-                <a class="nav-link" href="{% url 'profile' %}">Perfil ({{ request.user.username }})</a>
+              <li class="nav-item {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_email' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'profile' %}">
+                  {% if request.user.profile.avatar %}
+                    <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" class="nav-avatar">
+                  {% endif %}
+                  Perfil ({{ request.user.username }})
+                </a>
               </li>
               <li class="nav-item">
                 <form action="{% url 'logout' %}" method="post" class="d-inline">
@@ -53,8 +58,10 @@
         </div>
       </div>
     </nav>
+
     <!-- Contenido -->
     {% block content %}{% endblock %}
+
     <!-- Javascript -->
     <script src="{% static 'core/vendor/jquery/jquery.min.js' %}"></script>
     <script src="{% static 'core/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>

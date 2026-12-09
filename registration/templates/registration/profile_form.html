@@ -1,21 +1,79 @@
 {% extends 'core/base.html' %}
+{% load static %}
 {% block title %}Perfil{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <h3 class="mb-4">Perfil de usuario</h3>
-    <form method="post">
-      {% csrf_token %}
-      {{ form.as_p }}
-      <p class="mt-3">
-        Email actual: <strong>{{ request.user.email }}</strong>
-        (<a href="{% url 'profile_email' %}">Editar email</a>)
-      </p>
-      <p>
-        Contraseña: (<a href="{% url 'password_change' %}">Cambiar contraseña</a>)
-      </p>
-      <input type="submit" class="btn btn-primary w-100 mt-3" value="Actualizar perfil">
-    </form>
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="clean-form-wrapper">
+        <h3 class="clean-form-title">Perfil</h3>
+
+        {% if 'updated' in request.GET %}
+          <div class="alert alert-success">Perfil actualizado correctamente.</div>
+        {% endif %}
+        {% if 'email_updated' in request.GET %}
+          <div class="alert alert-success">Correo electrónico actualizado correctamente.</div>
+        {% endif %}
+
+        <div class="text-center mb-4">
+          {% if request.user.profile.avatar %}
+            <img id="preview-image" src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }}" class="profile-avatar-img">
+          {% else %}
+            <img id="preview-image" src="{% static 'core/img/placeholder.png' %}" alt="{{ request.user.username }}" class="profile-avatar-img">
+          {% endif %}
+          <h5 class="mt-2 mb-0">{{ request.user.username }}</h5>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="form-group">
+            <label for="id_avatar">Foto de perfil</label>
+            {{ form.avatar }}
+            {% if form.avatar.errors %}
+              <div class="text-danger small mt-1">{{ form.avatar.errors }}</div>
+            {% endif %}
+            {% if request.user.profile.avatar %}
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="remove_avatar" value="1" id="remove_avatar">
+                <label class="form-check-label text-danger" for="remove_avatar">Eliminar foto de perfil actual</label>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.bio.id_for_label }}">Biografía</label>
+            {{ form.bio }}
+            {% if form.bio.errors %}
+              <div class="text-danger small mt-1">{{ form.bio.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ form.link.id_for_label }}">Enlace</label>
+            {{ form.link }}
+            {% if form.link.errors %}
+              <div class="text-danger small mt-1">{{ form.link.errors }}</div>
+            {% endif %}
+          </div>
+
+          <div class="form-group">
+            <label>Correo electrónico</label>
+            <input type="text" class="form-control" value="{{ request.user.email }}" disabled>
+            <small class="form-text text-muted mt-1">
+              Si deseas editar tu correo haz clic <a href="{% url 'profile_email' %}">aquí</a>.
+            </small>
+          </div>
+
+          <div class="form-group">
+            <small class="form-text text-muted">
+              Si deseas cambiar tu contraseña haz clic <a href="{% url 'password_change' %}">aquí</a>.
+            </small>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block mt-3">Actualizar</button>
+        </form>
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

@@ -5,10 +5,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-clave-secreta-webplayground-utm'
 
-# Cambiar a False en producción
+# Cambiar a False en producción si no necesitas traza de errores detallada
 DEBUG = True
 
 ALLOWED_HOSTS = ['*']
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://andresmolina.pythonanywhere.com',
+    'http://127.0.0.1:8000',
+    'http://localhost:8000',
+]
 
 INSTALLED_APPS = [
     'registration',  # Debe ir antes de django.contrib.admin para sobrescribir plantillas
@@ -59,6 +65,12 @@ DATABASES = {
     }
 }
 
+# Autenticación mediante Correo Electrónico y Contraseña
+AUTHENTICATION_BACKENDS = [
+    'registration.backends.EmailAuthenticationBackend',
+    'django.contrib.auth.backends.ModelBackend',
+]
+
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
     {'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator'},
@@ -71,25 +83,34 @@ TIME_ZONE = 'America/Guayaquil'
 USE_I18N = True
 USE_TZ = True
 
+# Archivos Estáticos (CSS, JS, Vendor)
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Archivos Multimedia (Fotos de perfil, imágenes y videos de publicaciones)
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Límites ampliados para subida de fotos y videos (50 MB en memoria)
+DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800
+FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Redirecciones de Autenticación
+LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'pages:pages'
 LOGOUT_REDIRECT_URL = 'home'
 
-# Configuración de Email: Desarrollo vs Producción
-if DEBUG:
-    # Tiempo de desarrollo: guarda los correos de recuperación en la carpeta sent_emails
-    EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
-    EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
-else:
-    # Tiempo de producción: configuración SMTP real
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-    EMAIL_HOST = 'smtp.gmail.com'
-    EMAIL_PORT = 587
-    EMAIL_USE_TLS = True
-    EMAIL_HOST_USER = 'tu_correo@gmail.com'
-    EMAIL_HOST_PASSWORD = 'tu_contraseña_de_aplicacion'
+# Configuración de Email SMTP Real (Gmail)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'andresmolina252454@gmail.com'
+EMAIL_HOST_PASSWORD = 'yjpmbvioxdkpfaty'
+DEFAULT_FROM_EMAIL = 'Webplayground <andresmolina252454@gmail.com>'
+
+# Respaldo local en archivos (descomentar solo si trabajas sin internet):
+# EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+# EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'

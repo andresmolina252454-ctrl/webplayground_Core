@@ -1,44 +1,278 @@
-main{
-    padding-top: 20px;
-}
+/* Paleta Rojo Bonito - Estilo Clásico Limpio */
 :root {
-    --jumbotron-padding-y: 3rem;
+    --red-primary: #c81e32;
+    --red-hover: #a61728;
+    --red-active: #8c1221;
+    --red-soft: #fff5f6;
+    --red-soft-hover: #ffe8eb;
+    --red-border: #f5c2c7;
+    --text-main: #212529;
+    --text-muted: #6c757d;
+    --input-bg: #f4f6f9;
+    --input-border: #dce1e7;
 }
 
-.jumbotron {
-    padding-top: var(--jumbotron-padding-y);
-    padding-bottom: var(--jumbotron-padding-y);
-    margin-bottom: 0;
-    background-color: #fff;
-}
-@media (min-width: 768px) {
-    .jumbotron {
-        padding-top: calc(var(--jumbotron-padding-y) * 2);
-        padding-bottom: calc(var(--jumbotron-padding-y) * 2);
-    }
+body {
+    font-family: 'Raleway', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: #ffffff;
+    color: var(--text-main);
+    margin: 0;
 }
 
-.jumbotron p:last-child {
-    margin-bottom: 0;
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Raleway', sans-serif;
+    font-weight: 600;
+    color: #1f2328;
 }
 
-.jumbotron-heading {
-    font-weight: 300;
+/* Barra de navegación principal limpia en Rojo Bonito */
+.navbar-red {
+    background-color: var(--red-primary) !important;
+    border-bottom: 1px solid var(--red-hover);
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
 }
 
-.jumbotron .container {
-max-width: 40rem;
+.navbar-red .navbar-brand {
+    color: #ffffff !important;
+    font-weight: 600;
+    font-size: 1.2rem;
+    letter-spacing: 0.2px;
 }
 
-footer {
-    padding-top: 3rem;
-    padding-bottom: 3rem;
+.navbar-red .nav-link {
+    color: rgba(255, 255, 255, 0.88) !important;
+    font-weight: 400;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+    transition: color 0.15s ease-in-out;
 }
 
-footer p {
-    margin-bottom: .25rem;
+.navbar-red .nav-link:hover,
+.navbar-red .nav-link:focus,
+.navbar-red .nav-item.active .nav-link {
+    color: #ffffff !important;
+    font-weight: 600;
 }
 
-.box-shadow { 
-    box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .05); 
+/* Submenú secundario (Administrar) limpio */
+.navbar-sub-red {
+    background-color: var(--red-soft) !important;
+    border-bottom: 1px solid var(--red-border);
+    padding-top: 0.45rem;
+    padding-bottom: 0.45rem;
+}
+
+.navbar-sub-red .navbar-brand {
+    color: var(--red-primary) !important;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.navbar-sub-red .nav-link {
+    color: #7f1d28 !important;
+    font-size: 0.95rem;
+}
+
+.navbar-sub-red .nav-link:hover,
+.navbar-sub-red .nav-link.active {
+    color: var(--red-primary) !important;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Enlaces en Rojo Bonito */
+a {
+    color: var(--red-primary);
+    transition: color 0.15s ease-in-out;
+}
+
+a:hover {
+    color: var(--red-hover);
+}
+
+/* Botones principales limpios (como el botón ancho de la primera imagen, en rojo bonito) */
+.btn-primary {
+    background-color: var(--red-primary);
+    border-color: var(--red-primary);
+    color: #ffffff;
+    font-weight: 500;
+    border-radius: 5px;
+    padding: 0.55rem 1.1rem;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active {
+    background-color: var(--red-hover) !important;
+    border-color: var(--red-active) !important;
+    color: #ffffff !important;
+}
+
+.btn-primary:focus {
+    box-shadow: 0 0 0 0.2rem rgba(200, 30, 50, 0.22) !important;
+}
+
+.btn-outline-primary {
+    color: var(--red-primary);
+    border-color: var(--red-primary);
+    background-color: transparent;
+    font-weight: 500;
+    border-radius: 5px;
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active {
+    background-color: var(--red-primary) !important;
+    border-color: var(--red-primary) !important;
+    color: #ffffff !important;
+}
+
+.btn-sm {
+    padding: 0.3rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+/* Inputs limpios con fondo suave (igual que la primera imagen) */
+.form-control {
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 5px;
+    color: var(--text-main);
+    padding: 0.6rem 0.85rem;
+    height: auto;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.form-control:focus {
+    background-color: #ffffff;
+    border-color: var(--red-primary);
+    box-shadow: 0 0 0 0.18rem rgba(200, 30, 50, 0.16);
+    color: var(--text-main);
+}
+
+.form-control:disabled,
+.form-control[readonly] {
+    background-color: #eef1f5;
+    opacity: 1;
+}
+
+.input-group-append .btn-outline-secondary {
+    border-color: var(--input-border);
+    background-color: var(--input-bg);
+    color: #495057;
+}
+
+.input-group-append .btn-outline-secondary:hover {
+    background-color: var(--red-soft);
+    border-color: var(--red-border);
+    color: var(--red-primary);
+}
+
+/* Contenedor de formularios limpio sin caja pesada (como en la primera imagen) */
+.clean-form-wrapper {
+    padding-top: 0.5rem;
+    padding-bottom: 1rem;
+}
+
+.clean-form-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin-bottom: 1.35rem;
+    color: #1f2328;
+}
+
+/* Home clásico limpio sobre fondo blanco */
+.home-classic-hero {
+    padding-top: 70px;
+    padding-bottom: 60px;
+    text-align: center;
+}
+
+.home-classic-hero h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1f2328;
+}
+
+.home-red-divider {
+    width: 64px;
+    height: 3px;
+    background-color: var(--red-primary);
+    margin: 1rem auto 1.25rem auto;
+    border-radius: 2px;
+}
+
+/* Listado de páginas limpio con divisores sutiles */
+.page-item-row {
+    padding: 1.35rem 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.page-item-row:first-of-type {
+    border-top: 1px solid #e9ecef;
+}
+
+.badge-red {
+    background-color: var(--red-primary);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.badge-red-soft {
+    background-color: var(--red-soft);
+    color: var(--red-primary);
+    border: 1px solid var(--red-border);
+    font-weight: 500;
+}
+
+/* Avatar en barra de navegación y perfil */
+.nav-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid rgba(255, 255, 255, 0.85);
+    margin-right: 6px;
+    vertical-align: middle;
+}
+
+.profile-avatar-img {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid var(--red-primary);
+}
+
+/* Multimedia en publicaciones */
+.page-list-thumb {
+    width: 100%;
+    max-height: 210px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: 1px solid #e9ecef;
+}
+
+.page-detail-img {
+    max-width: 100%;
+    max-height: 500px;
+    border-radius: 5px;
+    border: 1px solid #e9ecef;
+}
+
+.page-detail-video {
+    width: 100%;
+    max-height: 480px;
+    border-radius: 5px;
+    background-color: #000000;
+}
+
+.page-content-text {
+    font-family: 'Lora', Georgia, serif;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: #2b3036;
 }

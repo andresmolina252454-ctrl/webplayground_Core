@@ -1,14 +1,91 @@
 {% extends 'core/base.html' %}
+{% load static %}
 {% block title %}Editar Página{% endblock %}
 {% block content %}
-<h2>Editar página</h2>
-{% if 'ok' in request.GET %}
-    <div class="alert alert-success">Página editada correctamente.</div>
-{% endif %}
-<form method="post" class="mt-3">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit" class="btn btn-primary">Actualizar</button>
-</form>
-{% endblock %}
 {% include 'pages/includes/pages_menu.html' %}
+<main role="main">
+  <div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+      <div class="col-md-7">
+        <div class="clean-form-wrapper">
+          <h3 class="clean-form-title">Editar página</h3>
+          {% if 'ok' in request.GET %}
+            <div class="alert alert-success">
+              Página editada correctamente. <a href="{% url 'pages:page' object.id object.title|slugify %}">Ver publicación</a>.
+            </div>
+          {% endif %}
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.errors %}
+              <div class="alert alert-danger">
+                Por favor corrige los errores señalados en el formulario.
+              </div>
+            {% endif %}
+
+            <div class="form-group">
+              <label for="{{ form.title.id_for_label }}">Título</label>
+              {{ form.title }}
+              {{ form.title.errors }}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.content.id_for_label }}">Contenido</label>
+              {{ form.content }}
+              {{ form.content.errors }}
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.image.id_for_label }}">Fotografía</label>
+              {% if object.image %}
+                <div class="mb-2">
+                  <img src="{{ object.image.url }}" alt="{{ object.title }}" class="img-thumbnail" style="max-height:160px;">
+                  <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" name="remove_image" value="1" id="remove_image">
+                    <label class="form-check-label text-danger" for="remove_image">Eliminar fotografía actual</label>
+                  </div>
+                </div>
+              {% endif %}
+              {{ form.image }}
+              {{ form.image.errors }}
+              <div id="preview-image-container" class="mt-2" style="display:none;">
+                <img id="preview-image" src="#" alt="Nueva vista previa" class="img-thumbnail" style="max-height:180px;">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="{{ form.video.id_for_label }}">Video</label>
+              {% if object.video %}
+                <div class="mb-2">
+                  <video controls style="max-width:100%; max-height:200px; background:#000;">
+                    <source src="{{ object.video.url }}">
+                  </video>
+                  <div class="form-check mt-1">
+                    <input class="form-check-input" type="checkbox" name="remove_video" value="1" id="remove_video">
+                    <label class="form-check-label text-danger" for="remove_video">Eliminar video actual</label>
+                  </div>
+                </div>
+              {% endif %}
+              {{ form.video }}
+              {{ form.video.errors }}
+              <div id="preview-video-container" class="mt-2" style="display:none;">
+                <video id="preview-video" controls style="max-width:100%; max-height:200px; background:#000;"></video>
+              </div>
+            </div>
+
+            {% if form.order %}
+            <div class="form-group">
+              <label for="{{ form.order.id_for_label }}">Orden</label>
+              {{ form.order }}
+              {{ form.order.errors }}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-block mt-4">Actualizar</button>
+            <a href="{% url 'pages:pages' %}" class="btn btn-outline-secondary btn-block">Cancelar</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
