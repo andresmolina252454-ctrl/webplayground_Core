@@ -4,6 +4,7 @@ from django import forms
 from django.contrib.auth import authenticate
 from django.contrib.auth.forms import UserCreationForm, PasswordResetForm
 from django.contrib.auth.models import User
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from .models import Profile
 
 logger = logging.getLogger(__name__)
@@ -158,6 +159,18 @@ class UserCreationFormWithEmail(UserCreationForm):
 
 
 class ProfileForm(forms.ModelForm):
+    username = forms.CharField(
+        required=True,
+        max_length=150,
+        label="Nombre de usuario",
+        validators=[UnicodeUsernameValidator()],
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Nombre de usuario',
+            'autocomplete': 'username',
+        })
+    )
+
     class Meta:
         model = Profile
         fields = ['avatar', 'bio', 'link']
@@ -177,6 +190,31 @@ class ProfileForm(forms.ModelForm):
                 'placeholder': 'Enlace web'
             }),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.user_id:
+            self.fields['username'].initial = self.instance.user.username
+
+    def clean_username(self):
+        username = self.cleaned_data.get("username", "").strip()
+        if not username:
+            raise forms.ValidationError("El nombre de usuario no puede estar vacío.")
+        qs = User.objects.filter(username__iexact=username)
+        if self.instance and self.instance.user_id:
+            qs = qs.exclude(pk=self.instance.user_id)
+        if qs.exists():
+            raise forms.ValidationError("Este nombre de usuario ya está en uso por otra cuenta.")
+        return username
+
+    def save(self, commit=True):
+        profile = super().save(commit=commit)
+        new_username = self.cleaned_data.get("username")
+        if new_username and profile.user_id and profile.user.username != new_username:
+            profile.user.username = new_username
+            if commit:
+                profile.user.save(update_fields=['username'])
+        return profile
 
 
 class EmailForm(forms.ModelForm):
