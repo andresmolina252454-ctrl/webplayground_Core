@@ -1,0 +1,37 @@
+{% extends 'core/base.html' %}
+{% load static user_extras %}
+{% block title %}Mensajes{% endblock %}
+{% block content %}
+{% include 'pages/includes/pages_menu.html' %}
+<div class="container mt-4 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <h3 class="clean-form-title mb-3">Mensajes</h3>
+
+      {% for row in rows %}
+        {% user_avatar_url row.other as o_avatar %}
+        <a href="{% url 'chat:thread' row.other.username %}" class="inbox-row {% if row.unread %}unread{% endif %}">
+          <img src="{{ o_avatar }}" alt="{{ row.other.username }}" class="author-avatar-md mr-3" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+          <div class="inbox-body">
+            <div class="d-flex justify-content-between align-items-baseline">
+              <span class="inbox-name">{{ row.other.username }}</span>
+              <span class="text-muted small">{{ row.at|timesince }}</span>
+            </div>
+            <div class="inbox-preview">
+              {% if row.mine %}<span class="text-muted">Tú: </span>{% endif %}{{ row.preview|truncatechars:70 }}
+            </div>
+          </div>
+          {% if row.unread %}<span class="badge badge-red ml-2">{{ row.unread }}</span>{% endif %}
+        </a>
+      {% empty %}
+        <div class="py-5 text-center text-muted">
+          <p class="mb-2"><i class="fa fa-paper-plane-o fa-2x text-danger"></i></p>
+          <p class="mb-2">Todavía no tienes conversaciones.</p>
+          <p class="small mb-3">Entra al perfil de alguien o a una publicación y pulsa <strong>Mensaje</strong> / <strong>Escribir</strong>.</p>
+          <a href="{% url 'pages:pages' %}" class="btn btn-primary btn-sm">Explorar publicaciones</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -6,6 +6,8 @@ from django.contrib.auth.models import User
 from django.core.validators import FileExtensionValidator
 from django.dispatch import receiver
 from django.db.models.signals import post_delete
+from django.urls import reverse
+from django.utils.text import slugify
 
 
 def custom_page_image_upload(instance, filename):
@@ -71,6 +73,11 @@ class Page(models.Model):
         help_text="Enlace externo relacionado con la publicación (ej. https://...)."
     )
     order = models.SmallIntegerField(verbose_name="Orden", default=0)
+    # --- Funciones sociales (v4) ---
+    pinned = models.BooleanField(default=False, verbose_name="Anclada en el perfil")
+    pinned_at = models.DateTimeField(null=True, blank=True, verbose_name="Fecha de anclado")
+    views_count = models.PositiveIntegerField(default=0, verbose_name="Vistas")
+    shares_count = models.PositiveIntegerField(default=0, verbose_name="Veces compartida")
     created = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de creación")
     updated = models.DateTimeField(auto_now=True, verbose_name="Fecha de edición")
 
@@ -81,6 +88,9 @@ class Page(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse('pages:page', args=[self.pk, slugify(self.title) or 'publicacion'])
 
     @property
     def contact_info(self):
@@ -123,6 +133,65 @@ class Page(models.Model):
             'label': raw,
             'url': None,
         }
+
+
+class PageReaction(models.Model):
+    """Calificación de una publicación: pulgar arriba (+1) o pulgar abajo (-1)."""
+    LIKE = 1
+    DISLIKE = -1
+    VALUE_CHOICES = [(LIKE, "Me gusta"), (DISLIKE, "No me gusta")]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='page_reactions')
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name='reactions')
+    value = models.SmallIntegerField(choices=VALUE_CHOICES)
+    created = models.DateTimeField(auto_now_add=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "calificación"
+        verbose_name_plural = "calificaciones"
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'page'], name='unique_reaction_per_user_page'),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} -> {self.page_id} ({self.value})"
+
+
+class SavedPage(models.Model):
+    """Publicación guardada por un usuario (privado, solo lo ve quien guarda)."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='saved_pages')
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name='saves')
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "publicación guardada"
+        verbose_name_plural = "publicaciones guardadas"
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'page'], name='unique_save_per_user_page'),
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} guardó {self.page_id}"
+
+
+class Comment(models.Model):
+    """Comentario en una publicación. Admite una sola capa de respuestas."""
+    page = models.ForeignKey(Page, on_delete=models.CASCADE, related_name='comments')
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name='page_comments')
+    parent = models.ForeignKey(
+        'self', on_delete=models.CASCADE, null=True, blank=True, related_name='replies'
+    )
+    content = models.CharField(max_length=600, verbose_name="Comentario")
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "comentario"
+        verbose_name_plural = "comentarios"
+        ordering = ['created']
+
+    def __str__(self):
+        return f"{self.author.username}: {self.content[:40]}"
 
 
 @receiver(post_delete, sender=Page)

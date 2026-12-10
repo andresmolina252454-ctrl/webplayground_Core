@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 };
                 reader.readAsDataURL(file);
+            } else if (previewContainer) {
+                previewContainer.style.display = 'none';
             }
         });
     });
@@ -32,6 +34,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (previewVideoContainer) {
                     previewVideoContainer.style.display = 'block';
                 }
+            } else if (previewVideoContainer) {
+                previewVideoContainer.style.display = 'none';
             }
         });
     }

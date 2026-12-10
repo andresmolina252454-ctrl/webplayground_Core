@@ -9,6 +9,8 @@ from registration.views import CustomLoginView, CustomPasswordResetView
 urlpatterns = [
     path('', include('core.urls')),
     path('pages/', include(pages_patterns)),
+    # Mensajes directos (chat estilo Instagram)
+    path('mensajes/', include('chat.urls')),
     path('admin/', admin.site.urls),
     # Vista personalizada de inicio de sesión con Correo y Contraseña
     path('accounts/login/', CustomLoginView.as_view(), name='login'),

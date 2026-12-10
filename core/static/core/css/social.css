@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Funciones sociales v4: reacciones, guardados, perfil público, comentarios y chat.
+   Archivo NUEVO e independiente: no modifica main.css. Usa la misma paleta roja.
+   ========================================================================== */
+
+/* Utilidad propia (Bootstrap 4.0 no trae flex-grow-1) */
+.sg-grow { flex: 1 1 auto; min-width: 0; }
+
+/* ---------- Barra de acciones de cada publicación ---------- */
+.post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 0.55rem;
+    margin-left: -0.65rem; /* alinea el primer botón con el texto de arriba */
+}
+.post-actions .pa-meta { margin-right: 0.65rem; }
+.post-actions form { margin: 0; }
+.post-actions > * { margin-right: 0.3rem; margin-bottom: 0.2rem; }
+
+.pa-btn {
+    display: inline-flex;
+    align-items: center;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    padding: 0.2rem 0.65rem;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out, border-color 0.15s ease-in-out;
+}
+.pa-btn:hover, .pa-btn:focus {
+    background-color: var(--red-soft);
+    color: var(--red-primary);
+    border-color: var(--red-border);
+    text-decoration: none;
+    outline: none;
+}
+.pa-btn .fa { font-size: 1rem; margin-right: 0.3rem; }
+.pa-btn .pa-count { font-weight: 600; }
+.pa-btn .pa-count + .pa-label,
+.pa-btn .pa-label + .pa-count { margin-left: 0.3rem; }
+.pa-btn[disabled] { opacity: 0.6; cursor: wait; }
+.pa-btn.active {
+    background-color: var(--red-soft);
+    color: var(--red-primary);
+    border-color: var(--red-border);
+}
+.pa-btn.pa-down.active {
+    background-color: #f1f3f5;
+    color: #343a40;
+    border-color: #ced4da;
+}
+.pa-meta { color: var(--text-muted); font-size: 0.82rem; }
+.pa-meta .fa { margin-right: 0.2rem; }
+
+.share-menu .dropdown-item { font-size: 0.9rem; cursor: pointer; }
+.share-menu .dropdown-item .fa { width: 1.3em; text-align: center; color: var(--red-primary); }
+.share-menu .dropdown-item:active { background-color: var(--red-primary); }
+.share-menu .dropdown-item:active .fa { color: #fff; }
+
+/* ---------- Perfil público ---------- */
+.profile-header {
+    border: 1px solid #e9ecef;
+    border-top: 3px solid var(--red-primary);
+    border-radius: 6px;
+    padding: 1.4rem 1.5rem;
+    background-color: #ffffff;
+}
+.profile-avatar-lg { width: 128px; height: 128px; }
+.profile-bio { color: #2b3036; max-width: 640px; }
+.profile-buttons .btn { margin-right: 0.35rem; margin-bottom: 0.25rem; }
+
+.profile-stats { display: flex; flex-wrap: wrap; margin: 0 -0.35rem; }
+.profile-stat {
+    flex: 1 1 110px;
+    margin: 0.35rem;
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+    background-color: #ffffff;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+    transition: box-shadow 0.15s ease-in-out;
+}
+a.profile-stat:hover { box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06); text-decoration: none; color: inherit; }
+.profile-stat-number { display: block; font-size: 1.25rem; font-weight: 700; color: #1f2328; line-height: 1.3; }
+.profile-stat-label { display: block; font-size: 0.78rem; color: var(--text-muted); }
+
+.profile-tabs { border-bottom: 1px solid #e9ecef; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+.profile-tabs .nav-link {
+    color: #495057;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    white-space: nowrap;
+    font-weight: 500;
+}
+.profile-tabs .nav-link:hover { color: var(--red-primary); border-bottom-color: var(--red-border); }
+.profile-tabs .nav-link.active { color: var(--red-primary); border-bottom-color: var(--red-primary); background: transparent; }
+
+.user-row { padding: 0.8rem 0; border-bottom: 1px solid #e9ecef; }
+
+/* ---------- Comentarios ---------- */
+.comment-item { margin-bottom: 1rem; }
+.comment-reply { margin-left: 2.6rem; margin-top: 0.6rem; }
+.comment-bubble {
+    display: inline-block;
+    max-width: 100%;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    padding: 0.45rem 0.8rem;
+}
+.comment-text { white-space: pre-wrap; word-wrap: break-word; color: #2b3036; }
+.comment-tools { padding-left: 0.4rem; margin-top: 0.15rem; }
+.comment-tools a, .comment-tools .comment-delete { margin-right: 0.7rem; }
+.comment-item:target > .d-flex .comment-bubble,
+.comment-reply:target .comment-bubble { border-color: var(--red-primary); background-color: var(--red-soft); }
+
+/* ---------- Ventana "Enviar por mensaje" ---------- */
+.share-results { max-height: 320px; overflow-y: auto; }
+.share-user { display: flex; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid #f1f3f5; }
+.share-user img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 2px solid var(--red-border); margin-right: 0.7rem; }
+.share-user .share-name { flex-grow: 1; font-weight: 600; color: #1f2328; }
+
+/* ---------- Mensajes: bandeja ---------- */
+.inbox-row {
+    display: flex;
+    align-items: center;
+    padding: 0.8rem 0.5rem;
+    border-bottom: 1px solid #e9ecef;
+    color: inherit;
+    text-decoration: none;
+}
+.inbox-row:hover { background-color: var(--red-soft); text-decoration: none; color: inherit; }
+.inbox-row .inbox-body { flex: 1; min-width: 0; }
+.inbox-name { font-weight: 600; color: #1f2328; }
+.inbox-preview { color: var(--text-muted); font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inbox-row.unread .inbox-preview { color: #1f2328; font-weight: 600; }
+
+/* ---------- Mensajes: chat estilo Instagram ---------- */
+.chat-box {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #ffffff;
+    overflow: hidden;
+}
+.chat-header { display: flex; align-items: center; padding: 0.7rem 1rem; border-bottom: 1px solid #e9ecef; background-color: #ffffff; }
+.chat-back { font-size: 1.8rem; line-height: 1; margin-right: 0.75rem; color: var(--text-muted); }
+.chat-back:hover { color: var(--red-primary); text-decoration: none; }
+
+.chat-messages {
+    height: 58vh;
+    min-height: 320px;
+    overflow-y: auto;
+    padding: 1rem;
+    background-color: #fafafa;
+}
+.chat-day { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin: 0.8rem 0; }
+.chat-row { display: flex; margin-bottom: 0.35rem; }
+.chat-row.mine { justify-content: flex-end; }
+.chat-row.theirs { justify-content: flex-start; }
+.chat-bubble {
+    max-width: 78%;
+    padding: 0.45rem 0.8rem;
+    border-radius: 18px;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+}
+.chat-row.mine .chat-bubble { background-color: var(--red-primary); color: #ffffff; border-bottom-right-radius: 4px; }
+.chat-row.theirs .chat-bubble { background-color: #ffffff; color: #212529; border: 1px solid #e9ecef; border-bottom-left-radius: 4px; }
+.chat-text { white-space: pre-wrap; }
+.chat-meta { font-size: 0.68rem; text-align: right; opacity: 0.75; margin-top: 0.1rem; }
+.chat-ticks { margin-left: 0.25rem; }
+.chat-ticks .fa { font-size: 0.7rem; }
+.chat-ticks .fa + .fa { margin-left: -0.45rem; }
+.chat-ticks.read { color: #ffd9de; opacity: 1; }
+
+.chat-post-card {
+    display: block;
+    margin-bottom: 0.35rem;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #212529;
+    border: 1px solid #e9ecef;
+    text-decoration: none;
+    font-size: 0.85rem;
+}
+.chat-post-card:hover { color: var(--red-primary); text-decoration: none; }
+.chat-post-card img { display: block; width: 100%; max-height: 140px; object-fit: cover; }
+.chat-post-card span { display: block; padding: 0.4rem 0.6rem; font-weight: 600; }
+
+.chat-attach { display: flex; align-items: center; padding: 0.4rem 1rem; background-color: var(--red-soft); border-top: 1px solid var(--red-border); font-size: 0.85rem; }
+.chat-form { display: flex; align-items: flex-end; padding: 0.6rem 0.8rem; border-top: 1px solid #e9ecef; background-color: #ffffff; }
+.chat-form textarea { resize: none; max-height: 120px; border-radius: 20px; margin-right: 0.5rem; }
+.chat-send { border-radius: 50%; width: 40px; height: 40px; padding: 0; flex-shrink: 0; }
+
+@media (max-width: 575.98px) {
+    .profile-avatar-lg { width: 100px; height: 100px; }
+    .comment-reply { margin-left: 1.4rem; }
+    .chat-messages { height: 52vh; }
+    .chat-bubble { max-width: 88%; }
+}

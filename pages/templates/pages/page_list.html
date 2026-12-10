@@ -68,7 +68,7 @@
     <div class="row align-items-start">
       {% if page.image %}
       <div class="col-md-3 mb-3 mb-md-0">
-        <a href="{% url 'pages:page' page.id page.title|slugify %}">
+        <a href="{{ page.get_absolute_url }}">
           <img src="{{ page.image.url }}" alt="{{ page.title }}" class="page-list-thumb">
         </a>
       </div>
@@ -78,7 +78,7 @@
         <div class="d-flex flex-wrap align-items-center mb-2">
           {% user_avatar_url page.author as author_img %}
           {% if page.author %}
-            <a href="{% url 'pages:pages' %}?author={{ page.author.id }}" class="d-inline-flex align-items-center text-decoration-none mr-2" title="Ver publicaciones de {{ page.author.username }}">
+            <a href="{% url 'public_profile' page.author.username %}" class="d-inline-flex align-items-center text-decoration-none mr-2" title="Ver perfil de {{ page.author.username }}">
               <img src="{{ author_img }}" alt="{{ page.author.username }}" class="author-avatar-list" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
               <strong class="text-dark">{{ page.author.username }}</strong>
             </a>
@@ -99,7 +99,7 @@
         </div>
 
         <h4 class="mb-2">
-          <a href="{% url 'pages:page' page.id page.title|slugify %}" class="text-dark">{{ page.title }}</a>
+          <a href="{{ page.get_absolute_url }}" class="text-dark">{{ page.title }}</a>
         </h4>
 
         <p class="mb-2 text-secondary">{{ page.content|truncatewords:32 }}</p>
@@ -127,7 +127,7 @@
         {% endif %}
 
         <div class="small">
-          <a href="{% url 'pages:page' page.id page.title|slugify %}" class="font-weight-bold">Leer más</a>
+          <a href="{{ page.get_absolute_url }}" class="font-weight-bold">Leer más</a>
           {% if page.link %}
             | <a href="{{ page.link }}" target="_blank" rel="noopener noreferrer">Visitar enlace</a>
           {% endif %}
@@ -138,6 +138,9 @@
             {% endif %}
           {% endif %}
         </div>
+
+        <!-- Calificar, comentar, guardar y compartir -->
+        {% include 'pages/includes/post_actions.html' with page=page %}
       </div>
     </div>
   </div>

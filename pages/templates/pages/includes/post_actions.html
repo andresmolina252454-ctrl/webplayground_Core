@@ -1,0 +1,86 @@
+{% load user_extras %}
+{% comment %}
+  Barra de acciones de una publicación: 👍 👎 comentarios, guardar, compartir y (opcional) anclar.
+  Requiere: page (anotada con annotate_post_stats). Opcional: show_pin=True
+{% endcomment %}
+{% share_url page as page_share_url %}
+<div class="post-actions" data-page="{{ page.id }}">
+  {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'pages:react' page.id %}" class="js-ajax-form" data-kind="react">
+      {% csrf_token %}
+      <input type="hidden" name="value" value="up">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="pa-btn pa-up{% if page.user_reaction == 1 %} active{% endif %}" title="Me gusta" aria-label="Me gusta">
+        <i class="fa {% if page.user_reaction == 1 %}fa-thumbs-up{% else %}fa-thumbs-o-up{% endif %}"></i>
+        <span class="pa-count" data-role="likes">{{ page.likes_count }}</span>
+      </button>
+    </form>
+    <form method="post" action="{% url 'pages:react' page.id %}" class="js-ajax-form" data-kind="react">
+      {% csrf_token %}
+      <input type="hidden" name="value" value="down">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="pa-btn pa-down{% if page.user_reaction == -1 %} active{% endif %}" title="No me gusta" aria-label="No me gusta">
+        <i class="fa {% if page.user_reaction == -1 %}fa-thumbs-down{% else %}fa-thumbs-o-down{% endif %}"></i>
+        <span class="pa-count" data-role="dislikes">{{ page.dislikes_count }}</span>
+      </button>
+    </form>
+  {% else %}
+    <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="pa-btn" title="Inicia sesión para calificar">
+      <i class="fa fa-thumbs-o-up"></i> <span class="pa-count">{{ page.likes_count }}</span>
+    </a>
+    <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="pa-btn" title="Inicia sesión para calificar">
+      <i class="fa fa-thumbs-o-down"></i> <span class="pa-count">{{ page.dislikes_count }}</span>
+    </a>
+  {% endif %}
+
+  <a href="{{ page.get_absolute_url }}#comentarios" class="pa-btn" title="Comentarios">
+    <i class="fa fa-comment-o"></i> <span class="pa-count">{{ page.comments_total }}</span>
+  </a>
+
+  {% if request.user.is_authenticated %}
+    <form method="post" action="{% url 'pages:save' page.id %}" class="js-ajax-form" data-kind="save">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="pa-btn pa-save{% if page.user_saved %} active{% endif %}" title="Guardar publicación" aria-label="Guardar publicación">
+        <i class="fa {% if page.user_saved %}fa-bookmark{% else %}fa-bookmark-o{% endif %}"></i>
+        <span class="pa-label">{% if page.user_saved %}Guardada{% else %}Guardar{% endif %}</span>
+      </button>
+    </form>
+  {% else %}
+    <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="pa-btn" title="Inicia sesión para guardar">
+      <i class="fa fa-bookmark-o"></i> <span class="pa-label">Guardar</span>
+    </a>
+  {% endif %}
+
+  <div class="dropdown">
+    <button type="button" class="pa-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Compartir">
+      <i class="fa fa-share-alt"></i> <span class="pa-label">Compartir</span>
+      <span class="pa-count" data-role="shares">{{ page.shares_count }}</span>
+    </button>
+    <div class="dropdown-menu share-menu" data-url="{{ page_share_url }}" data-title="{{ page.title }}" data-page="{{ page.id }}" data-share-count-url="{% url 'pages:share' page.id %}" data-auth="{% if request.user.is_authenticated %}1{% else %}0{% endif %}">
+      <button type="button" class="dropdown-item" data-share="native" style="display:none;"><i class="fa fa-share-square-o"></i> Compartir con…</button>
+      <button type="button" class="dropdown-item" data-share="copy"><i class="fa fa-link"></i> Copiar enlace</button>
+      {% if request.user.is_authenticated %}
+        <button type="button" class="dropdown-item" data-share="dm" data-toggle="modal" data-target="#shareModal" data-page-id="{{ page.id }}" data-page-title="{{ page.title }}"><i class="fa fa-paper-plane-o"></i> Enviar por mensaje</button>
+      {% endif %}
+      <div class="dropdown-divider"></div>
+      <a class="dropdown-item" data-share="whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text={{ page.title|urlquote }}%20{{ page_share_url|urlquote }}"><i class="fa fa-whatsapp"></i> WhatsApp</a>
+      <a class="dropdown-item" data-share="telegram" target="_blank" rel="noopener noreferrer" href="https://t.me/share/url?url={{ page_share_url|urlquote }}&amp;text={{ page.title|urlquote }}"><i class="fa fa-telegram"></i> Telegram</a>
+      <a class="dropdown-item" data-share="facebook" target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u={{ page_share_url|urlquote }}"><i class="fa fa-facebook-square"></i> Facebook</a>
+      <a class="dropdown-item" data-share="twitter" target="_blank" rel="noopener noreferrer" href="https://twitter.com/intent/tweet?url={{ page_share_url|urlquote }}&amp;text={{ page.title|urlquote }}"><i class="fa fa-twitter"></i> X / Twitter</a>
+      <a class="dropdown-item" data-share="email" href="mailto:?subject={{ page.title|urlquote }}&amp;body={{ page_share_url|urlquote }}"><i class="fa fa-envelope-o"></i> Correo electrónico</a>
+    </div>
+  </div>
+
+  {% if show_pin and request.user.is_authenticated and request.user == page.author %}
+    <form method="post" action="{% url 'pages:pin' page.id %}" class="js-ajax-form" data-kind="pin">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <button type="submit" class="pa-btn pa-pin{% if page.pinned %} active{% endif %}" title="{% if page.pinned %}Quitar de lo anclado{% else %}Anclar al inicio de mi perfil{% endif %}">
+        <i class="fa fa-thumb-tack"></i> <span class="pa-label">{% if page.pinned %}Desanclar{% else %}Anclar{% endif %}</span>
+      </button>
+    </form>
+  {% endif %}
+
+  <span class="pa-meta ml-auto" title="Vistas"><i class="fa fa-eye"></i> {{ page.views_count }}</span>
+</div>

@@ -12,6 +12,7 @@
     <link href="{% static 'core/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'core/vendor/font-awesome/css/font-awesome.min.css' %}" rel="stylesheet" type="text/css">
     <link href="{% static 'core/css/main.css' %}?v=3" rel="stylesheet">
+    <link href="{% static 'core/css/social.css' %}?v=1" rel="stylesheet">
   </head>
   <body class="d-flex flex-column min-vh-100">
     <!-- Navegación -->
@@ -48,6 +49,12 @@
                 <a class="nav-link" href="{% url 'signup' %}">Registro</a>
               </li>
             {% else %}
+              <li class="nav-item {% if request.resolver_match.app_name == 'chat' %}active{% endif %}">
+                <a class="nav-link" href="{% url 'chat:inbox' %}">
+                  {% unread_messages request.user as unread_count %}
+                  <i class="fa fa-paper-plane-o mr-1"></i>Mensajes{% if unread_count %}<span class="badge badge-light text-danger ml-1">{{ unread_count }}</span>{% endif %}
+                </a>
+              </li>
               <li class="nav-item {% if request.resolver_match.url_name == 'profile' or request.resolver_match.url_name == 'profile_email' %}active{% endif %}">
                 <a class="nav-link d-flex align-items-center" href="{% url 'profile' %}">
                   {% user_avatar_url request.user as current_avatar %}
@@ -94,9 +101,33 @@
       </div>
     </footer>
 
+    {% if request.user.is_authenticated %}
+    <!-- Ventana para enviar una publicación por mensaje -->
+    <div class="modal fade" id="shareModal" tabindex="-1" role="dialog" aria-labelledby="shareModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="shareModalLabel">Enviar por mensaje</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+          </div>
+          <div class="modal-body">
+            <p class="small text-muted mb-2" id="shareModalTitle"></p>
+            <input type="text" id="shareSearch" class="form-control mb-3" placeholder="Buscar usuario..." autocomplete="off">
+            <div id="shareResults" class="share-results"
+                 data-targets-url="{% url 'chat:share_targets' %}"
+                 data-send-url="{% url 'chat:inbox' %}"></div>
+            <div id="shareStatus" class="small mt-2"></div>
+            <div class="d-none">{% csrf_token %}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
     <!-- Javascript -->
     <script src="{% static 'core/vendor/jquery/jquery.min.js' %}"></script>
     <script src="{% static 'core/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
     <script src="{% static 'core/js/main.js' %}?v=3"></script>
+    <script src="{% static 'core/js/social.js' %}?v=1"></script>
   </body>
 </html>

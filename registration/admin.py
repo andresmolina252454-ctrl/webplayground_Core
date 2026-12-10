@@ -3,7 +3,7 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.utils.html import format_html
 from django.utils.timesince import timesince
-from .models import Profile
+from .models import Profile, Follow
 from .views import terminate_user_sessions
 
 
@@ -94,3 +94,9 @@ class ProfileAdmin(admin.ModelAdmin):
             )
         return "Sin foto"
     avatar_preview.short_description = 'Avatar'
+
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    list_display = ('follower', 'followed', 'created')
+    search_fields = ('follower__username', 'followed__username')

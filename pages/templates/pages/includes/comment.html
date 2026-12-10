@@ -1,0 +1,39 @@
+{% load static user_extras %}
+{% comment %} Un comentario o respuesta. Requiere: comment, post. Opcional: is_reply {% endcomment %}
+<div class="d-flex">
+  {% user_avatar_url comment.author as c_avatar %}
+  <a href="{% url 'public_profile' comment.author.username %}">
+    <img src="{{ c_avatar }}" alt="{{ comment.author.username }}" class="author-avatar-sm mt-1" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+  </a>
+  <div class="sg-grow">
+    <div class="comment-bubble">
+      <a href="{% url 'public_profile' comment.author.username %}" class="font-weight-bold text-dark">{{ comment.author.username }}</a>
+      {% if comment.author_id == post.author_id %}<span class="badge badge-red-soft ml-1">Autor</span>{% endif %}
+      <span class="text-muted small ml-1">&middot; {{ comment.created|date:"d/m/Y H:i" }}</span>
+      <div class="comment-text">{{ comment.content }}</div>
+    </div>
+    <div class="comment-tools small">
+      {% if request.user.is_authenticated and not is_reply %}
+        <a href="#reply-{{ comment.id }}" data-toggle="collapse" role="button" aria-expanded="false" aria-controls="reply-{{ comment.id }}">Responder</a>
+      {% endif %}
+      {% if request.user.is_authenticated %}
+        {% if request.user == comment.author or request.user == post.author or request.user.is_staff or request.user.is_superuser %}
+          <form method="post" action="{% url 'pages:comment_delete' comment.id %}" class="d-inline" onsubmit="return confirm('¿Borrar este comentario?');">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-link btn-sm p-0 text-danger comment-delete">Borrar</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% if request.user.is_authenticated and not is_reply %}
+      <div class="collapse mt-2" id="reply-{{ comment.id }}">
+        <form method="post" action="{% url 'pages:comment' post.id %}">
+          {% csrf_token %}
+          <input type="hidden" name="parent" value="{{ comment.id }}">
+          <textarea name="content" rows="2" maxlength="600" class="form-control form-control-sm" placeholder="Responder a {{ comment.author.username }}..." required></textarea>
+          <div class="text-right mt-1"><button type="submit" class="btn btn-primary btn-sm">Responder</button></div>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</div>

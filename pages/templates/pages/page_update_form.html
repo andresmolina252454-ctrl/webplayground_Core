@@ -11,7 +11,7 @@
           <h3 class="clean-form-title">Editar página</h3>
           {% if 'ok' in request.GET %}
             <div class="alert alert-success">
-              Página editada correctamente. <a href="{% url 'pages:page' object.id object.title|slugify %}">Ver publicación</a>.
+              Página editada correctamente. <a href="{{ object.get_absolute_url }}">Ver publicación</a>.
             </div>
           {% endif %}
           <form method="post" enctype="multipart/form-data">

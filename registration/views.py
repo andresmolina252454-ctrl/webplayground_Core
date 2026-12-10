@@ -1,7 +1,9 @@
 from smtplib import SMTPException
 from django import forms
 from django.db import transaction
-from django.db.models import Q, Count
+from django.core.paginator import Paginator
+from django.db.models import Q, Count, Sum, OuterRef, Subquery
+from django.http import Http404, JsonResponse
 from django.urls import reverse_lazy
 from django.shortcuts import redirect, get_object_or_404
 from django.utils.decorators import method_decorator
@@ -13,7 +15,7 @@ from django.contrib.auth.views import LoginView, PasswordResetView
 from django.contrib.sessions.models import Session
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, ListView
+from django.views.generic import CreateView, ListView, TemplateView
 from django.views.generic.edit import UpdateView
 from .forms import (
     EmailAuthenticationForm,
@@ -22,15 +24,19 @@ from .forms import (
     ProfileForm,
     EmailForm,
 )
-from .models import Profile
-from pages.models import Page
+from .models import Profile, Follow
+from pages.models import Page, PageReaction, SavedPage
+from pages.utils import annotate_post_stats, is_admin, is_ajax, safe_next, visible_pages
 
 
 def terminate_user_sessions(user):
     """Cierra inmediatamente todas las sesiones activas de un usuario suspendido."""
     active_sessions = Session.objects.filter(expire_date__gte=timezone.now())
     for session in active_sessions:
-        data = session.get_decoded()
+        try:
+            data = session.get_decoded()
+        except Exception:
+            continue
         if str(data.get('_auth_user_id')) == str(user.id):
             session.delete()
 
@@ -105,11 +111,11 @@ class ProfileUpdate(UpdateView):
         return profile
 
     def form_valid(self, form):
-        if self.request.POST.get('remove_avatar') == '1':
+        if self.request.POST.get('remove_avatar') == '1' and not self.request.FILES.get('avatar'):
             profile = self.get_object()
             if profile.avatar:
                 profile.avatar.delete(save=False)
-                profile.avatar = None
+                form.instance.avatar = None
         return super().form_valid(form)
 
 
@@ -123,6 +129,127 @@ class EmailUpdate(UpdateView):
 
     def get_object(self):
         return self.request.user
+
+
+# ==============================================================================
+# PERFIL PÚBLICO (cualquier usuario puede inspeccionar el perfil de otro)
+# ==============================================================================
+PRIVATE_TABS = ('saved', 'liked', 'disliked')  # solo las ve el dueño del perfil
+PUBLIC_TABS = ('posts', 'followers', 'following')
+
+
+def get_visible_user(request, username):
+    """Busca un usuario por nombre. Las cuentas suspendidas solo las ven los administradores."""
+    target = get_object_or_404(User.objects.select_related('profile'), username=username)
+    if not target.is_active and not is_admin(request.user) and target.pk != request.user.pk:
+        raise Http404("Usuario no disponible")
+    return target
+
+
+class PublicProfileView(TemplateView):
+    template_name = 'registration/public_profile.html'
+    paginate_by = 10
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        request = self.request
+        target = get_visible_user(request, kwargs['username'])
+        Profile.objects.get_or_create(user=target)
+        is_owner = request.user.is_authenticated and request.user.pk == target.pk
+
+        tab = request.GET.get('tab', 'posts')
+        if tab not in PUBLIC_TABS + PRIVATE_TABS or (tab in PRIVATE_TABS and not is_owner):
+            tab = 'posts'
+        sort = request.GET.get('sort', 'default')
+
+        # ---- Estadísticas del perfil
+        user_pages = Page.objects.filter(author=target)
+        stats = {
+            'posts': user_pages.count(),
+            'followers': Follow.objects.filter(followed=target, follower__is_active=True).count(),
+            'following': Follow.objects.filter(follower=target, followed__is_active=True).count(),
+            'likes': PageReaction.objects.filter(page__author=target, value=PageReaction.LIKE).count(),
+            'views': user_pages.aggregate(total=Sum('views_count'))['total'] or 0,
+        }
+
+        # ---- Contenido de la pestaña activa
+        items = None
+        users_list = None
+        base_pages = visible_pages(request.user)
+
+        if tab == 'posts':
+            qs = annotate_post_stats(base_pages.filter(author=target).select_related('author', 'author__profile'), request.user)
+            if sort == 'popular':
+                qs = qs.order_by('-pinned', '-likes_count', '-created')
+            elif sort == 'oldest':
+                qs = qs.order_by('-pinned', 'created')
+            else:
+                sort = 'default'
+                qs = qs.order_by('-pinned', '-pinned_at', '-created')
+            items = qs
+        elif tab == 'saved':
+            saved_at = SavedPage.objects.filter(page=OuterRef('pk'), user=target).values('created')[:1]
+            qs = base_pages.filter(pk__in=SavedPage.objects.filter(user=target).values('page')).select_related('author', 'author__profile')
+            items = annotate_post_stats(qs, request.user).annotate(saved_at=Subquery(saved_at)).order_by('-saved_at')
+        elif tab in ('liked', 'disliked'):
+            value = PageReaction.LIKE if tab == 'liked' else PageReaction.DISLIKE
+            reacted = PageReaction.objects.filter(user=target, value=value)
+            reacted_at = PageReaction.objects.filter(page=OuterRef('pk'), user=target).values('updated')[:1]
+            qs = base_pages.filter(pk__in=reacted.values('page')).select_related('author', 'author__profile')
+            items = annotate_post_stats(qs, request.user).annotate(reacted_at=Subquery(reacted_at)).order_by('-reacted_at')
+        elif tab == 'followers':
+            users_list = User.objects.filter(following_set__followed=target, is_active=True).select_related('profile').order_by('-following_set__created')
+        elif tab == 'following':
+            users_list = User.objects.filter(followers_set__follower=target, is_active=True).select_related('profile').order_by('-followers_set__created')
+
+        source = items if items is not None else users_list
+        paginator = Paginator(source, self.paginate_by)
+        page_obj = paginator.get_page(request.GET.get('page'))
+
+        # ---- ¿El usuario actual ya lo sigue?
+        is_following = False
+        if request.user.is_authenticated and not is_owner:
+            is_following = Follow.objects.filter(follower=request.user, followed=target).exists()
+
+        context.update({
+            'profile_user': target,
+            'is_owner': is_owner,
+            'tab': tab,
+            'sort': sort,
+            'stats': stats,
+            'page_obj': page_obj,
+            'is_paginated': paginator.num_pages > 1,
+            'items': page_obj if items is not None else None,
+            'users_list': page_obj if users_list is not None else None,
+            'is_following': is_following,
+            'show_author': tab != 'posts',
+            'show_pin': is_owner and tab == 'posts',
+            'pin_limit': request.GET.get('pin_limit') == '1',
+            'max_pinned': 3,
+        })
+        return context
+
+
+@login_required
+def toggle_follow(request, username):
+    """Seguir / dejar de seguir a un usuario."""
+    if request.method != 'POST':
+        return redirect('public_profile', username=username)
+    target = get_visible_user(request, username)
+    if target.pk == request.user.pk:
+        if is_ajax(request):
+            return JsonResponse({'ok': False, 'error': 'No puedes seguirte a ti mismo.'}, status=400)
+        return redirect('public_profile', username=username)
+
+    obj, created = Follow.objects.get_or_create(follower=request.user, followed=target)
+    if not created:
+        obj.delete()
+    following = created
+
+    if is_ajax(request):
+        followers = Follow.objects.filter(followed=target, follower__is_active=True).count()
+        return JsonResponse({'ok': True, 'following': following, 'followers': followers})
+    return redirect(safe_next(request, reverse_lazy('public_profile', args=[username])))
 
 
 # ==============================================================================

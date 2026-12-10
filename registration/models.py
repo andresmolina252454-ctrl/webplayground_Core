@@ -39,6 +39,23 @@ class Profile(models.Model):
         return f"Perfil de {self.user.username}"
 
 
+class Follow(models.Model):
+    """Relación de seguimiento: `follower` sigue a `followed`."""
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name='following_set')
+    followed = models.ForeignKey(User, on_delete=models.CASCADE, related_name='followers_set')
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "seguimiento"
+        verbose_name_plural = "seguimientos"
+        constraints = [
+            models.UniqueConstraint(fields=['follower', 'followed'], name='unique_follow_pair'),
+        ]
+
+    def __str__(self):
+        return f"{self.follower.username} sigue a {self.followed.username}"
+
+
 @receiver(post_save, sender=User)
 def ensure_profile_exists(sender, instance, **kwargs):
     Profile.objects.get_or_create(user=instance)

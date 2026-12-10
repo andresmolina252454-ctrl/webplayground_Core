@@ -1,0 +1,73 @@
+{% extends 'core/base.html' %}
+{% load static user_extras %}
+{% block title %}Chat con {{ partner.username }}{% endblock %}
+{% block content %}
+{% include 'pages/includes/pages_menu.html' %}
+<div class="container mt-4 mb-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+      <div class="chat-box">
+
+        <!-- Cabecera -->
+        <div class="chat-header">
+          <a href="{% url 'chat:inbox' %}" class="chat-back" title="Volver a mensajes"><i class="fa fa-angle-left"></i></a>
+          {% user_avatar_url partner as p_avatar %}
+          <a href="{% url 'public_profile' partner.username %}"><img src="{{ p_avatar }}" alt="{{ partner.username }}" class="author-avatar-md mr-2" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';"></a>
+          <div class="sg-grow">
+            <a href="{% url 'public_profile' partner.username %}" class="font-weight-bold text-dark">{{ partner.username }}</a>
+            <div class="text-muted small">Ver perfil</div>
+          </div>
+        </div>
+
+        <!-- Mensajes -->
+        <div class="chat-messages" id="chatMessages"
+             data-poll-url="{% url 'chat:poll' partner.username %}"
+             data-last-id="{{ last_incoming_id }}">
+          {% if not chat_messages %}
+            <div class="chat-empty text-center text-muted small" id="chatEmpty">
+              Aún no hay mensajes. ¡Escribe el primero a {{ partner.username }}!
+            </div>
+          {% endif %}
+          {% for m in chat_messages %}
+            {% ifchanged m.created|date:'Y-m-d' %}<div class="chat-day">{{ m.created|date:"d/m/Y" }}</div>{% endifchanged %}
+            <div class="chat-row {% if m.sender_id == request.user.id %}mine{% else %}theirs{% endif %}" data-id="{{ m.id }}">
+              <div class="chat-bubble">
+                {% if m.page %}
+                  <a class="chat-post-card" href="{{ m.page.get_absolute_url }}">
+                    {% if m.page.image %}<img src="{{ m.page.image.url }}" alt="">{% endif %}
+                    <span><i class="fa fa-file-text-o mr-1"></i>{{ m.page.title|truncatechars:60 }}</span>
+                  </a>
+                {% endif %}
+                {% if m.text %}<div class="chat-text">{{ m.text }}</div>{% endif %}
+                <div class="chat-meta">
+                  {{ m.created|date:"H:i" }}
+                  {% if m.sender_id == request.user.id %}
+                    <span class="chat-ticks {% if m.read_at %}read{% endif %}" data-tick="{{ m.id }}"><i class="fa fa-check"></i>{% if m.read_at %}<i class="fa fa-check"></i>{% endif %}</span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <!-- Publicación sobre la que se escribe -->
+        <div class="chat-attach" id="chatAttach" {% if not attach_page %}style="display:none;"{% endif %}>
+          <i class="fa fa-file-text-o text-danger mr-2"></i>
+          <span class="sg-grow">Hablando sobre: <strong id="chatAttachTitle">{{ attach_page.title|default:""|truncatechars:50 }}</strong></span>
+          <button type="button" class="btn btn-link btn-sm p-0 text-muted" id="chatAttachRemove" title="Quitar"><i class="fa fa-times"></i></button>
+        </div>
+
+        <!-- Escribir -->
+        <form method="post" action="{% url 'chat:send' partner.username %}" id="chatForm" class="chat-form">
+          {% csrf_token %}
+          <input type="hidden" name="page_id" id="chatPageId" value="{{ attach_page.id|default:'' }}">
+          <textarea name="text" id="chatText" rows="1" maxlength="{{ max_len }}" class="form-control" placeholder="Escribe un mensaje..." autocomplete="off"></textarea>
+          <button type="submit" class="btn btn-primary chat-send" id="chatSend" title="Enviar"><i class="fa fa-paper-plane"></i></button>
+        </form>
+        <div class="chat-error text-danger small px-3 pb-2" id="chatError" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="{% static 'core/js/chat.js' %}?v=1"></script>
+{% endblock %}

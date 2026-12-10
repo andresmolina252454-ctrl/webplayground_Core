@@ -22,6 +22,7 @@
             <img id="preview-image" src="{% static 'core/img/placeholder.png' %}" alt="{{ request.user.username }}" class="profile-avatar-img">
           {% endif %}
           <h5 class="mt-2 mb-0">{{ request.user.username }}</h5>
+          <a href="{% url 'public_profile' request.user.username %}" class="small">Ver mi perfil público</a>
         </div>
 
         <form method="post" enctype="multipart/form-data">

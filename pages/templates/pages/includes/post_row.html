@@ -1,0 +1,58 @@
+{% load static user_extras %}
+{% comment %}
+  Fila de publicación (mismo estilo que el listado de Páginas) para el perfil público.
+  Requiere: page (anotada). Opcional: show_author, show_pin
+{% endcomment %}
+<div class="page-item-row" id="post-{{ page.id }}">
+  <div class="row align-items-start">
+    {% if page.image %}
+    <div class="col-md-3 mb-3 mb-md-0">
+      <a href="{{ page.get_absolute_url }}">
+        <img src="{{ page.image.url }}" alt="{{ page.title }}" class="page-list-thumb">
+      </a>
+    </div>
+    {% endif %}
+    <div class="{% if page.image %}col-md-9{% else %}col-12{% endif %}">
+      <div class="d-flex flex-wrap align-items-center mb-2">
+        {% if page.pinned and tab == 'posts' %}
+          <span class="badge badge-red mr-2"><i class="fa fa-thumb-tack mr-1"></i>Anclada</span>
+        {% endif %}
+        {% if show_author %}
+          {% user_avatar_url page.author as row_author_img %}
+          {% if page.author %}
+            <a href="{% url 'public_profile' page.author.username %}" class="d-inline-flex align-items-center text-decoration-none mr-2">
+              <img src="{{ row_author_img }}" alt="{{ page.author.username }}" class="author-avatar-list" onerror="this.onerror=null;this.src='{% static 'core/img/placeholder.png' %}';">
+              <strong class="text-dark">{{ page.author.username }}</strong>
+            </a>
+          {% else %}
+            <img src="{% static 'core/img/placeholder.png' %}" alt="Administrador" class="author-avatar-list">
+            <strong class="text-dark mr-2">Administrador</strong>
+          {% endif %}
+        {% endif %}
+        <span class="text-muted small">{% if show_author %}&middot; {% endif %}{{ page.created|date:"d/m/Y H:i" }}</span>
+        {% if page.image %}<span class="badge badge-red-soft ml-2">Foto</span>{% endif %}
+        {% if page.video %}<span class="badge badge-red ml-1">Video</span>{% endif %}
+      </div>
+
+      <h4 class="mb-2">
+        <a href="{{ page.get_absolute_url }}" class="text-dark">{{ page.title }}</a>
+      </h4>
+      <p class="mb-2 text-secondary">{{ page.content|truncatewords:32 }}</p>
+
+      <div class="small mb-1">
+        <a href="{{ page.get_absolute_url }}" class="font-weight-bold">Leer más</a>
+        {% if page.link %}
+          | <a href="{{ page.link }}" target="_blank" rel="noopener noreferrer">Visitar enlace</a>
+        {% endif %}
+        {% if request.user.is_authenticated %}
+          {% if request.user == page.author or request.user.is_staff or request.user.is_superuser %}
+            | <a href="{% url 'pages:update' page.id %}">Editar</a>
+            | <a href="{% url 'pages:delete' page.id %}" class="text-danger">Borrar</a>
+          {% endif %}
+        {% endif %}
+      </div>
+
+      {% include 'pages/includes/post_actions.html' with page=page show_pin=show_pin %}
+    </div>
+  </div>
+</div>
